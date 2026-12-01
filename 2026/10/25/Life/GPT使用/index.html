@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
   
-  <meta name="description" content="手机操控codex dot 1 mac设置不锁屏，屏幕保护程序设为“永不” 2 使用WorkBuddy 连接 Mac，可以切换VPN节点 3 手机使用codex dot操控电脑端工作（我手机直接连接codex不行） 直接连接 1 手机下载谷歌身份验证器Google Authenticator 2 gpt配置多因素身份验证（MFA） 3 手机直接连接到mac 本地 Codex 连接远程设备 这个方案">
+  <meta name="description" content="手机操控codex 1 mac设置不锁屏，屏幕保护程序设为“永不” 2 使用WorkBuddy 连接 Mac，可以切换VPN节点 3 手机下载谷歌身份验证器Google Authenticator 4 gpt配置多因素身份验证（MFA） 5 手机直接连接到mac  （不连接也可以用dot操控 实验室机器必须用校园网才能连接，可以把另一台机器放在宿舍，使用Tailscale  把宿舍笔记本作为ssh">
 <meta property="og:type" content="article">
 <meta property="og:title" content="GPT使用">
 <meta property="og:url" content="https://ydshi0.github.io/2026/10/25/Life/GPT%E4%BD%BF%E7%94%A8/index.html">
 <meta property="og:site_name" content="introspection">
-<meta property="og:description" content="手机操控codex dot 1 mac设置不锁屏，屏幕保护程序设为“永不” 2 使用WorkBuddy 连接 Mac，可以切换VPN节点 3 手机使用codex dot操控电脑端工作（我手机直接连接codex不行） 直接连接 1 手机下载谷歌身份验证器Google Authenticator 2 gpt配置多因素身份验证（MFA） 3 手机直接连接到mac 本地 Codex 连接远程设备 这个方案">
+<meta property="og:description" content="手机操控codex 1 mac设置不锁屏，屏幕保护程序设为“永不” 2 使用WorkBuddy 连接 Mac，可以切换VPN节点 3 手机下载谷歌身份验证器Google Authenticator 4 gpt配置多因素身份验证（MFA） 5 手机直接连接到mac  （不连接也可以用dot操控 实验室机器必须用校园网才能连接，可以把另一台机器放在宿舍，使用Tailscale  把宿舍笔记本作为ssh">
 <meta property="og:locale" content="en_US">
 <meta property="article:published_time" content="2026-10-24T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-14T03:15:17.996Z">
+<meta property="article:modified_time" content="2026-11-24T07:11:20.621Z">
 <meta property="article:author" content="eric">
 <meta property="article:tag" content="ChatGPT">
 <meta property="article:tag" content="Life">
@@ -273,7 +273,7 @@
       
         <span class="meta-info-item post-update-date">
           <i class="icon fa-solid fa-file-pen"></i>&nbsp;
-          <span class="datetime" data-updated="Sat Nov 14 2026 11:15:17 GMT+0800">2026-11-14</span>
+          <span class="datetime" data-updated="Tue Nov 24 2026 15:11:20 GMT+0800">2026-11-24</span>
         </span>
       
     
@@ -313,17 +313,15 @@
 
           
             <h3 id="手机操控codex">手机操控codex</h3>
-<h4 id="dot">dot</h4>
 <p>1 mac设置不锁屏，屏幕保护程序设为“永不”</p>
 <p>2 使用WorkBuddy 连接 Mac，可以切换VPN节点</p>
-<p>3 手机使用codex dot操控电脑端工作（我手机直接连接codex不行）</p>
-<h4 id="直接连接">直接连接</h4>
-<p>1 手机下载谷歌身份验证器Google Authenticator</p>
-<p>2 gpt配置多因素身份验证（MFA）</p>
-<p>3 手机直接连接到mac</p>
+<p>3 手机下载谷歌身份验证器Google Authenticator</p>
+<p>4 gpt配置多因素身份验证（MFA）</p>
+<p>5 手机直接连接到mac  （不连接也可以用dot操控</p>
+<p>实验室机器必须用校园网才能连接，可以把另一台机器放在宿舍，使用<strong>Tailscale</strong>  把宿舍笔记本作为ssh中转。</p>
 <h3 id="本地-Codex-连接远程设备">本地 Codex 连接远程设备</h3>
 <p>这个方案用处不大，直接让codex ssh连接就可以</p>
-<h4 id="1-建立代理链路">1. 建立代理链路</h4>
+<h4 id="建立代理链路">建立代理链路</h4>
 <p>本地启动 Clash Verge，打开 TUN 模式，再建立 SSH 反向隧道。以下以本地代理端口 <code>7897</code> 为例</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">ssh -NT \</span><br><span class="line">  -o ExitOnForwardFailure=<span class="built_in">yes</span> \</span><br><span class="line">  -o ServerAliveInterval=30 \</span><br><span class="line">  -o ServerAliveCountMax=3 \</span><br><span class="line">  -R 127.0.0.1:17897:127.0.0.1:7897 \</span><br><span class="line">  A1</span><br></pre></td></tr></table></figure>
 <p>使用期间保持 SSH 进程运行。</p>
@@ -331,13 +329,6 @@
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> http_proxy=<span class="string">&quot;http://127.0.0.1:17897&quot;</span></span><br><span class="line"><span class="built_in">export</span> https_proxy=<span class="string">&quot;<span class="variable">$http_proxy</span>&quot;</span></span><br><span class="line"><span class="built_in">export</span> HTTP_PROXY=<span class="string">&quot;<span class="variable">$http_proxy</span>&quot;</span></span><br><span class="line"><span class="built_in">export</span> HTTPS_PROXY=<span class="string">&quot;<span class="variable">$http_proxy</span>&quot;</span></span><br><span class="line"><span class="built_in">export</span> ALL_PROXY=<span class="string">&quot;<span class="variable">$http_proxy</span>&quot;</span></span><br><span class="line"><span class="built_in">export</span> no_proxy=<span class="string">&quot;127.0.0.1,localhost&quot;</span></span><br><span class="line"><span class="built_in">export</span> NO_PROXY=<span class="string">&quot;<span class="variable">$no_proxy</span>&quot;</span></span><br></pre></td></tr></table></figure>
 <p>在 <code>~/.profile</code> 和 <code>~/.bashrc</code> 中加入以下内容，让登录和交互式 shell 自动加载代理</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">. /root/.codex_proxy_env</span><br></pre></td></tr></table></figure>
-<h4 id="2-配置容器-SSH">2. 配置容器 SSH</h4>
-<p>容器需要开启 SSH 服务，在本地 <code>~/.ssh/config</code> 添加：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Host ydshi_dev</span><br><span class="line">    HostName 192.168.1.101</span><br><span class="line">    User root</span><br><span class="line">    Port 22222</span><br></pre></td></tr></table></figure>
-<h4 id="3-登录并连接-Codex">3. 登录并连接 Codex</h4>
-<p>容器中执行设备代码登录，按提示在浏览器完成授权：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex login --device-auth</span><br></pre></td></tr></table></figure>
-<p>本地 Codex 在“设置 → 连接”中添加 SSH 别名 <code>ydshi_dev</code>，创建项目时选择该远端设备。</p>
 <h3 id="充值流程">充值流程</h3>
 <p>用安卓手机和招商银行万事达卡订阅 ChatGPT 的流程</p>
 <h4 id="准备与操作">准备与操作</h4>
@@ -437,7 +428,7 @@
       <div class="pc-post-toc right-toc">
         <div class="post-toc-wrap border-box">
   <div class="post-toc border-box">
-    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%8B%E6%9C%BA%E6%93%8D%E6%8E%A7codex"><span class="nav-text">手机操控codex</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#dot"><span class="nav-text">dot</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%9B%B4%E6%8E%A5%E8%BF%9E%E6%8E%A5"><span class="nav-text">直接连接</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E5%9C%B0-Codex-%E8%BF%9E%E6%8E%A5%E8%BF%9C%E7%A8%8B%E8%AE%BE%E5%A4%87"><span class="nav-text">本地 Codex 连接远程设备</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E5%BB%BA%E7%AB%8B%E4%BB%A3%E7%90%86%E9%93%BE%E8%B7%AF"><span class="nav-text">1. 建立代理链路</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E9%85%8D%E7%BD%AE%E5%AE%B9%E5%99%A8-SSH"><span class="nav-text">2. 配置容器 SSH</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-%E7%99%BB%E5%BD%95%E5%B9%B6%E8%BF%9E%E6%8E%A5-Codex"><span class="nav-text">3. 登录并连接 Codex</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%85%E5%80%BC%E6%B5%81%E7%A8%8B"><span class="nav-text">充值流程</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%87%86%E5%A4%87%E4%B8%8E%E6%93%8D%E4%BD%9C"><span class="nav-text">准备与操作</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%89%A3%E6%AC%BE%E6%96%B9%E5%BC%8F"><span class="nav-text">扣款方式</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9B%B4%E5%80%BE%E5%90%91%E5%AE%89%E5%8D%93"><span class="nav-text">为什么更倾向安卓</span></a></li></ol></li></ol>
+    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%8B%E6%9C%BA%E6%93%8D%E6%8E%A7codex"><span class="nav-text">手机操控codex</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E5%9C%B0-Codex-%E8%BF%9E%E6%8E%A5%E8%BF%9C%E7%A8%8B%E8%AE%BE%E5%A4%87"><span class="nav-text">本地 Codex 连接远程设备</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BB%BA%E7%AB%8B%E4%BB%A3%E7%90%86%E9%93%BE%E8%B7%AF"><span class="nav-text">建立代理链路</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%85%E5%80%BC%E6%B5%81%E7%A8%8B"><span class="nav-text">充值流程</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%87%86%E5%A4%87%E4%B8%8E%E6%93%8D%E4%BD%9C"><span class="nav-text">准备与操作</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%89%A3%E6%AC%BE%E6%96%B9%E5%BC%8F"><span class="nav-text">扣款方式</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9B%B4%E5%80%BE%E5%90%91%E5%AE%89%E5%8D%93"><span class="nav-text">为什么更倾向安卓</span></a></li></ol></li></ol>
   </div>
 </div>
 
@@ -600,7 +591,7 @@
       <div class="tablet-post-toc">
         <div class="post-toc-wrap border-box">
   <div class="post-toc border-box">
-    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%8B%E6%9C%BA%E6%93%8D%E6%8E%A7codex"><span class="nav-text">手机操控codex</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#dot"><span class="nav-text">dot</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%9B%B4%E6%8E%A5%E8%BF%9E%E6%8E%A5"><span class="nav-text">直接连接</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E5%9C%B0-Codex-%E8%BF%9E%E6%8E%A5%E8%BF%9C%E7%A8%8B%E8%AE%BE%E5%A4%87"><span class="nav-text">本地 Codex 连接远程设备</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E5%BB%BA%E7%AB%8B%E4%BB%A3%E7%90%86%E9%93%BE%E8%B7%AF"><span class="nav-text">1. 建立代理链路</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E9%85%8D%E7%BD%AE%E5%AE%B9%E5%99%A8-SSH"><span class="nav-text">2. 配置容器 SSH</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-%E7%99%BB%E5%BD%95%E5%B9%B6%E8%BF%9E%E6%8E%A5-Codex"><span class="nav-text">3. 登录并连接 Codex</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%85%E5%80%BC%E6%B5%81%E7%A8%8B"><span class="nav-text">充值流程</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%87%86%E5%A4%87%E4%B8%8E%E6%93%8D%E4%BD%9C"><span class="nav-text">准备与操作</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%89%A3%E6%AC%BE%E6%96%B9%E5%BC%8F"><span class="nav-text">扣款方式</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9B%B4%E5%80%BE%E5%90%91%E5%AE%89%E5%8D%93"><span class="nav-text">为什么更倾向安卓</span></a></li></ol></li></ol>
+    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%8B%E6%9C%BA%E6%93%8D%E6%8E%A7codex"><span class="nav-text">手机操控codex</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E5%9C%B0-Codex-%E8%BF%9E%E6%8E%A5%E8%BF%9C%E7%A8%8B%E8%AE%BE%E5%A4%87"><span class="nav-text">本地 Codex 连接远程设备</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BB%BA%E7%AB%8B%E4%BB%A3%E7%90%86%E9%93%BE%E8%B7%AF"><span class="nav-text">建立代理链路</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%85%E5%80%BC%E6%B5%81%E7%A8%8B"><span class="nav-text">充值流程</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%87%86%E5%A4%87%E4%B8%8E%E6%93%8D%E4%BD%9C"><span class="nav-text">准备与操作</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%89%A3%E6%AC%BE%E6%96%B9%E5%BC%8F"><span class="nav-text">扣款方式</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9B%B4%E5%80%BE%E5%90%91%E5%AE%89%E5%8D%93"><span class="nav-text">为什么更倾向安卓</span></a></li></ol></li></ol>
   </div>
 </div>
 

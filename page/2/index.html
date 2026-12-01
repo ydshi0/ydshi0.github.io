@@ -624,9 +624,9 @@ KV Cache 显存：每生成一个 token，都要缓存历史所有 token 的 Key
           <div class="home-post-content keep-markdown-body">
             
               简介
-input 维度 （batch_size, sequence, hidden_size) （b, s, h)， 场景主要考虑推理
+input 维度 （batch_size, sequence, hidden_size) （b, s, h)， 主要考虑推理
 数据并行
-Data Parallelism，DP 从 batch 维度进行切分。把一个 batch 的样本分给不同...
+Data Parallelism，DP 从 batch 维度进行切分。把数据分给不同 GPU，每张卡持有一份...
             
           </div>
 
