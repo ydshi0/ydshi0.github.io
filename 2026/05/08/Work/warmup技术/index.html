@@ -5,23 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
   
-  <meta name="description" content="CUDA Graph  CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。 CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API 调用把整张图提交给 GPU，CPU 侧的调度开销从 N 次压缩到 1 次。  torch.compile  分析算子图，把多个相邻的显存带宽瓶颈算">
+  <meta name="description" content="CUDA Graph  CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。 CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API 调用把整张图提交给 GPU，CPU 侧的调度开销从 N 次压缩到 1 次。  torch.compile  分析算子图，把多个相邻的显存带宽瓶颈算子">
 <meta property="og:type" content="article">
-<meta property="og:title" content="warmup技术">
+<meta property="og:title" content="推理引擎启动期优化">
 <meta property="og:url" content="https://ydshi0.github.io/2026/05/08/Work/warmup%E6%8A%80%E6%9C%AF/index.html">
 <meta property="og:site_name" content="introspection">
-<meta property="og:description" content="CUDA Graph  CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。 CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API 调用把整张图提交给 GPU，CPU 侧的调度开销从 N 次压缩到 1 次。  torch.compile  分析算子图，把多个相邻的显存带宽瓶颈算">
+<meta property="og:description" content="CUDA Graph  CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。 CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API 调用把整张图提交给 GPU，CPU 侧的调度开销从 N 次压缩到 1 次。  torch.compile  分析算子图，把多个相邻的显存带宽瓶颈算子">
 <meta property="og:locale" content="en_US">
 <meta property="article:published_time" content="2026-05-07T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-06-29T19:14:31.807Z">
+<meta property="article:modified_time" content="2026-12-03T09:58:00.195Z">
 <meta property="article:author" content="eric">
 <meta property="article:tag" content="Work">
-<meta property="article:tag" content="warmup">
+<meta property="article:tag" content="推理调度">
 <meta name="twitter:card" content="summary">
   
   <meta name="author" content="eric">
   <link rel="canonical" href="https://ydshi0.github.io/2026/05/08/Work/warmup%E6%8A%80%E6%9C%AF/">
-  <title>warmup技术 | introspection</title>
+  <title>推理引擎启动期优化 | introspection</title>
   
 <link rel="stylesheet" href="/css/style.css">
 
@@ -241,7 +241,7 @@
       <div class="post-content-bottom border-box">
         
           <div class="post-title">
-            warmup技术
+            推理引擎启动期优化
           </div>
         
 
@@ -273,7 +273,7 @@
       
         <span class="meta-info-item post-update-date">
           <i class="icon fa-solid fa-file-pen"></i>&nbsp;
-          <span class="datetime" data-updated="Tue Jun 30 2026 03:14:31 GMT+0800">2026-06-30</span>
+          <span class="datetime" data-updated="Thu Dec 03 2026 17:58:00 GMT+0800">2026-12-03</span>
         </span>
       
     
@@ -287,7 +287,7 @@
               <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
             
           
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/warmup/">warmup</a></li>
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">推理调度</a></li>
             
           
         </ul>
@@ -312,8 +312,7 @@
           
 
           
-            <hr>
-<h3 id="CUDA-Graph">CUDA Graph</h3>
+            <h3 id="CUDA-Graph">CUDA Graph</h3>
 <ol>
 <li>CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。</li>
 <li>CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API 调用把整张图提交给 GPU，<strong>CPU 侧的调度开销</strong>从 N 次压缩到 1 次。</li>
@@ -375,7 +374,7 @@ Kernel 选择：对所有 (BLOCK_M, BLOCK_N) 组合二重循环，选 waves 最�
                   </li>
                 
                   <li class="tag-item border-box">
-                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/warmup/">warmup</a>
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">推理调度</a>
                   </li>
                 
               </ul>
