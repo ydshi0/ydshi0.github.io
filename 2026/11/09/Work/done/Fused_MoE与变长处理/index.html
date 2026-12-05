@@ -319,9 +319,9 @@
 <p>**Fused MoE 通过融合部分步骤、批量调度专家计算，减少 kernel 启动和中间数据读写。**具体融合范围取决于实现，不代表整条链都在一个 kernel 内完成，也不保证所有中间结果都不落 HBM。</p>
 <h4 id="1-1-Grouped-GEMM（MoE-的核心计算）">1.1 Grouped GEMM（MoE 的核心计算）</h4>
 <p>router 把 token 分给不同 expert。Grouped GEMM 并行算所有 
-    <span id="mjx-230eb018">
+    <span id="mjx-fa73ef">
       <style>
-      #mjx-230eb018{
+      #mjx-fa73ef{
         display:contents;
         mjx-assistive-mml {
           user-select: text !important;
@@ -530,6 +530,22 @@ g[data-mml-node="xypic"] path {
 
         
           <div class="post-nav border-box">
+            
+              <div class="prev-post">
+                <a class="prev"
+                  rel="prev"
+                  href="/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/"
+                  title="视频生成推理 Infra 技术调研"
+                >
+                  <span class="left arrow-icon flex-center">
+                    <i class="fas fa-chevron-left"></i>
+                  </span>
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">视频生成推理 Infra 技术调研</span>
+                    <span class="post-nav-item">Prev posts</span>
+                  </span>
+                </a>
+              </div>
             
             
               <div class="next-post">

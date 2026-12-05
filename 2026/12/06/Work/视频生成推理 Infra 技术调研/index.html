@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  
+  
+  <meta name="description" content="视频生成推理 Infra 技术调研 1. 推理流程 视频生成推理分三步：① 条件编码与初始化（编码提示词与可选参考素材，并初始化纯随机噪声 latent）→ ② 迭代去噪（外部采样器配合 DiT 多轮迭代，将随机噪声还原为干净 latent）→ ③ VAE 解码（还原为最终音视频输出）。 1.1 DiT 与去噪循环  图 1. DiT 结构（左：单步 DiT 内部；右：三种条件接入方式）。 单步">
+<meta property="og:type" content="article">
+<meta property="og:title" content="视频生成推理 Infra 技术调研">
+<meta property="og:url" content="https://ydshi0.github.io/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/index.html">
+<meta property="og:site_name" content="introspection">
+<meta property="og:description" content="视频生成推理 Infra 技术调研 1. 推理流程 视频生成推理分三步：① 条件编码与初始化（编码提示词与可选参考素材，并初始化纯随机噪声 latent）→ ② 迭代去噪（外部采样器配合 DiT 多轮迭代，将随机噪声还原为干净 latent）→ ③ VAE 解码（还原为最终音视频输出）。 1.1 DiT 与去噪循环  图 1. DiT 结构（左：单步 DiT 内部；右：三种条件接入方式）。 单步">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193153861.svg">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193314366.png">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193401388.png">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193356779.png">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193351715.png">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193345134.svg">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193339457.png">
+<meta property="article:published_time" content="2026-12-05T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T18:17:31.093Z">
+<meta property="article:author" content="eric">
+<meta property="article:tag" content="Work">
+<meta property="article:tag" content="多模态">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193153861.svg">
+  
+  <meta name="author" content="eric">
+  <link rel="canonical" href="https://ydshi0.github.io/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">
+  <title>视频生成推理 Infra 技术调研 | introspection</title>
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+  
+  
+<link rel="stylesheet" href="/font/css/fontawesome.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/regular.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/solid.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/brands.min.css">
+
+  
+    
+      
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+      
+    
+  
+  <script>
+    (function () {
+      let theme = localStorage.getItem('KEEP-THEME-STATUS');
+      let classname = "";
+      if (!theme || (JSON.parse(theme).isAutoTheme)){
+        classname = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? "dark-mode" : "light-mode";
+      }
+      else{
+        classname = JSON.parse(theme).isDark ? "dark-mode" : "light-mode";
+      }
+      document.documentElement.classList.add(classname);
+    })();
+  </script>
+  <script class="keep-theme-configurations">
+    const KEEP = window.KEEP || {}
+    KEEP.hexo_config = {"hostname":"ydshi0.github.io","root":"/","language":"en"}
+    KEEP.theme_config = {"base_info":{"title":"introspection","author":"eric","primary_color":"#0066cc","logo":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","favicon":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","avatar":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png"},"menu":{"home":"/","archives":"/archives","tags":"/tags","about":"/about"},"first_screen":{"enable":false,"background_img":"/images/bg.svg","background_img_dark":"/images/bg.svg","description":"Keep writing and Keep loving.","hitokoto":false},"social_contact":{"enable":false,"links":{"github":null}},"scroll":{"progress_bar":false,"percent":false,"hide_header":true},"home":{"announcement":null,"category":false,"tag":true,"post_datetime":null},"post":{"author_badge":{"enable":false,"level_badge":true,"custom_badge":["One","Two","Three"]},"word_count":{"word":false,"min2read":false},"datetime_format":"YYYY-MM-DD","copyright_info":false,"share":false,"reward":{"enable":false,"img_link":null,"text":null}},"code_block":{"tools":{"enable":true,"style":"default"},"highlight_theme":"default"},"toc":{"enable":true,"number":false,"expand_all":false,"init_open":false,"layout":"right"},"website_count":{"busuanzi_count":{"enable":false,"site_uv":false,"site_pv":false,"page_pv":false}},"local_search":{"enable":true,"preload":true},"comment":{"enable":false,"use":"valine","valine":{"appid":null,"appkey":null,"server_urls":null,"placeholder":null},"gitalk":{"github_id":null,"github_admins":null,"repository":null,"client_id":null,"client_secret":null,"proxy":null},"twikoo":{"env_id":null,"region":null,"version":"1.6.8"},"waline":{"server_url":null,"reaction":false,"version":2}},"rss":{"enable":false},"lazyload":{"enable":false},"cdn":{"enable":false,"provider":"jsdelivr","custom":{"enable":false,"url":null}},"pjax":{"enable":false},"footer":{"since":2022,"word_count":false,"record":{"enable":false,"list":[{"code":null,"link":null}]},"site_deploy":{"enable":false,"provider":"github","url":null}},"inject":{"enable":true,"css":["/css/custom.css"],"js":["/js/home-excerpts.js"]},"root":"","search_db_path":"keep-search.json","source_data":{},"version":"4.5.0"}
+    KEEP.language_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"}
+    KEEP.language_code_block = {"copy":"Copy code","copied":"Copied","fold":"Fold code block","folded":"Folded"}
+    KEEP.language_copy_copyright = {"copy":"Copy copyright info","copied":"Copied","title":"Original post title","author":"Original post author","link":"Original post link"}
+  </script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+<div class="progress-bar-container">
+  
+
+  
+</div>
+
+
+
+<main class="page-container border-box">
+  <!-- home first screen  -->
+  
+
+  <!-- page content -->
+  <div class="page-main-content border-box">
+    <div class="page-main-content-top">
+      
+<header class="header-wrapper">
+
+  <div class="border-box header-content">
+    <div class="left flex-start border-box">
+      
+        <a class="logo-image border-box" href="/">
+          <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+        </a>
+      
+      <a class="site-name border-box" href="/">
+        introspection
+      </a>
+    </div>
+
+    <div class="right border-box">
+      <div class="pc border-box">
+        <ul class="menu-list border-box">
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/">
+                
+                HOME
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/archives">
+                
+                ARCHIVES
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/tags">
+                
+                TAGS
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/about">
+                
+                ABOUT
+                
+              </a>
+              
+            </li>
+          
+          
+            <li class="menu-item search search-popup-trigger">
+              <i class="menu-text-color fas search fa-search"></i>
+            </li>
+          
+        </ul>
+      </div>
+      <div class="mobile border-box flex-start">
+        
+          <div class="icon-item search search-popup-trigger"><i class="fas fa-search"></i></div>
+        
+        <div class="icon-item menu-bar">
+          <div class="menu-bar-middle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-drawer">
+    <ul class="drawer-menu-list border-box">
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
+              
+              HOME
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
+              
+              ARCHIVES
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">
+              
+              TAGS
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
+              
+              ABOUT
+            </a>
+            
+          </label>
+          
+        </li>
+      
+    </ul>
+  </div>
+
+  <div class="window-mask"></div>
+
+</header>
+
+
+    </div>
+
+    <div class="page-main-content-middle border-box">
+
+      <div class="main-content border-box">
+        
+
+          
+<div class="fade-in-down-animation">
+  <div class="post-page-container border-box">
+    <div class="post-content-container border-box">
+      
+
+      <div class="post-content-bottom border-box">
+        
+          <div class="post-title">
+            视频生成推理 Infra 技术调研
+          </div>
+        
+
+        
+          <div class="post-header border-box">
+            
+              <div class="avatar-box border-box">
+                <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+              </div>
+            
+            <div class="info-box">
+              <div class="author border-box">
+                <span class="name">eric</span>
+                
+              </div>
+              <div class="meta-info border-box">
+                
+
+<div class="post-meta-info-container border-box post">
+  <div class="post-meta-info border-box">
+    
+
+    
+      <span class="meta-info-item post-create-date">
+        <i class="icon fa-solid fa-calendar-plus"></i>&nbsp;
+        <span class="datetime">2026-12-06</span>
+      </span>
+
+      
+        <span class="meta-info-item post-update-date">
+          <i class="icon fa-solid fa-file-pen"></i>&nbsp;
+          <span class="datetime" data-updated="Sun Dec 06 2026 02:17:31 GMT+0800">2026-12-06</span>
+        </span>
+      
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%A4%9A%E6%A8%A1%E6%80%81/">多模态</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+</div>
+
+              </div>
+            </div>
+          </div>
+        
+
+        <div class="post-content keep-markdown-body ">
+          
+
+          
+            <h1>视频生成推理 Infra 技术调研</h1>
+<h2 id="1-推理流程">1. 推理流程</h2>
+<p>视频生成推理分三步：<strong>① 条件编码与初始化</strong>（编码提示词与可选参考素材，并初始化纯随机噪声 latent）→ <strong>② 迭代去噪</strong>（外部采样器配合 DiT 多轮迭代，将随机噪声还原为干净 latent）→ <strong>③ VAE 解码</strong>（还原为最终音视频输出）。</p>
+<h3 id="1-1-DiT-与去噪循环">1.1 DiT 与去噪循环</h3>
+<img     src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193153861.svg"   alt="DiT 结构与三种条件接入方式" style="zoom: 33%;" >
+<p><em>图 1. DiT 结构（左：单步 DiT 内部；右：三种条件接入方式）。</em></p>
+<p><strong>单步 DiT。</strong> 输入<strong>带噪 latent、噪声强度和生成条件</strong>，输出同尺寸<strong>去噪预测</strong>（原版预测噪声与方差，现在多预测指向干净 latent 的速度）：</p>
+<ul>
+<li><strong>Patchify</strong>：将 latent 线性投影为 token 并叠加位置编码。</li>
+<li><strong>条件编码（adaLN-Zero）</strong>：将标量时间步 <code>t</code> 与离散类别 <code>y</code> 映射为向量相加，再投影出缩放、偏移与门控参数调制注意力和 FFN。</li>
+</ul>
+<p><strong>外部采样循环。</strong> 采样器在图 1 之外做纯数值更新，逐轮将 DiT 预测回写到 latent 直至去噪完成：</p>
+<ul>
+<li><strong>噪声日程</strong>：噪声强度 <code>t</code>（采样器称 <code>sigma</code>）按总步数从纯随机噪声（100%）单调递减至 0，提示模型当前该定大结构还是修细节。</li>
+<li><strong>采样器路线</strong>：早期 <strong>DDPM</strong> 步幅保守，需数百步；现代 <strong>Flow Matching + Euler</strong>（含 H3）沿速度方向线性推进，20–50 步收敛。</li>
+</ul>
+<h3 id="1-2-MiniMax-H3-架构">1.2 MiniMax H3 架构</h3>
+<p>H3 由<strong>条件编码器、音视频双 VAE、33B DiT 主干</strong>三部分组成，支持三类音视频生成任务：<code>t2va</code> 文生音视频、<code>fl2va</code> 首末帧生成（均用 FL2VA 权重）以及 <code>ref2va</code> 多模态参考生成（用 Ref2VA 权重）。</p>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193314366.png"  alt="MiniMax H3-Base 架构图"></p>
+<p><em>图 2. MiniMax H3-Base 整体架构。</em></p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>关键规模与结构</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H3-Encoder（语义编码）</td>
+<td>Qwen3-VL-32B（提示词与参考图/首末帧统一编码，5120 维输出）。</td>
+</tr>
+<tr>
+<td>视觉 VAE</td>
+<td><strong>Encoder</strong> 为因果 3D CNN，<strong>Decoder</strong> 为 36 层 ViT；24 通道 latent、空间 16× 压缩。</td>
+</tr>
+<tr>
+<td>音频 VAE</td>
+<td><strong>Encoder / Decoder</strong> 均为 1D CNN；每声道 32 通道、40 Hz，左右声道共享权重。</td>
+</tr>
+<tr>
+<td>H3-Omni-Transformer</td>
+<td>2 层条件细化 + <strong>50 个 DiT 主块</strong>，隐藏维 <strong>5376</strong>、<strong>56 头标准 MHA</strong>，约 <strong>33B</strong> 参数（其中约 <strong>13B</strong> 为 AdaLN 投影），采用三维 MM-RoPE。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>相比原版 DiT 的两个关键变化：</strong></p>
+<ul>
+<li><strong>条件拼进同一序列联合交互</strong>：将语义条件、可选参考 latent 与待去噪音视频直接拼进同一条序列，在 DiT 块内做全自注意力；音视频走各自输入投影、输出头与独立噪声日程，靠打包顺序（「文本 → 关键帧 → 音频 → 视频」）、模态标签区分。</li>
+<li><strong>AdaLN 仅接收时间步</strong>：不依赖用户输入内容，约 13B 投影权重在固定采样日程下可通过预计算直接省去。</li>
+</ul>
+<p><strong>输入打包与条件状态流转：</strong></p>
+<ul>
+<li><strong>三类输入</strong>：① <strong>统一语义条件</strong>（提示词与参考图/首末帧过 H3-Encoder）；② <strong>可选参考 latent</strong>（首末帧/参考图过视觉 VAE 得 <code>visual ref</code>，参考音频过音频 VAE 得 <code>audio ref</code>）；③ <strong>待去噪目标</strong>（随机噪声初始化的 <code>audio latent</code> 与 <code>video latent</code>）。</li>
+<li><strong>条件状态流转</strong>：<strong>跨去噪步不变，单步 DiT 内部会演化</strong>——条件在去噪前一次性编码完成；单步前向时随 50 层自注意力与音视频逐层交互，算完后条件侧输出丢弃、采样器只更新音视频 latent，下轮继续原样拼入原始条件编码。</li>
+</ul>
+<h2 id="2-推理优化技术">2. 推理优化技术</h2>
+<p>视频生成推理的总耗时可拆解为：<strong>条件编码 + 去噪总步数 × 单步 DiT 耗时（注意力 + 线性层）+ VAE 解码</strong>。</p>
+<ul>
+<li><strong>并行</strong>：序列并行、张量并行、VAE 分块并行（§2.1）；</li>
+<li><strong>压低单步 DiT 耗时</strong>：注意力优化（§2.2）、线性层量化（§2.5）、AdaLN 预计算（§2.3）；</li>
+<li><strong>削减去噪总步数</strong>：跳步缓存（§2.3）、少步蒸馏（§2.4）；</li>
+<li><strong>按分辨率分配算力</strong>：多阶段由粗到细生成（§2.6）。</li>
+</ul>
+<h3 id="2-1-并行">2.1 并行</h3>
+<p>序列并行**切序列分摊长视频算力、**张量并行（TP）切权重、VAE 分块并行加速解码。</p>
+<h4 id="序列并行（SP-）">序列并行（SP ）</h4>
+<p><strong>核心思路。</strong> 按 <strong>sequence 维度</strong>切分，分摊长视频算力与激活显存压力。</p>
+<p><strong>视频 DiT 选型（为什么优先 Ulysses 而非 Ring Attention）：</strong></p>
+<ul>
+<li><strong>通信量更低</strong>：以 56 头标准 MHA 的 H3 为例，单机 NVLink 下 Ulysses 单卡通信量约 <code>4Sh/P</code>，比 Ring（约 <code>2Sh</code>）低 <strong><code>P/2</code> 倍</strong>；</li>
+<li><strong>延迟更易掩盖</strong>：叠加稀疏注意力或少步蒸馏后单轮计算极短，Ring 的多轮 P2P 通信与同步延迟更难被计算掩盖；</li>
+<li><strong>算子零侵入</strong>：Ulysses 换维后每卡持有对应头的完整序列，可直接复用 <strong>SageAttention、Sol-Attn、Spark-Attn</strong> 等注意力算子。</li>
+</ul>
+<h4 id="张量并行（TP）">张量并行（TP）</h4>
+<p><strong>核心思路。</strong> <strong>TP</strong> 按 <strong>hidden（隐藏/注意力头）维度</strong>切分模型权重，用于缓解单卡显存墙与单层大矩阵乘算力瓶颈。</p>
+<h4 id="VAE-分块并行">VAE 分块并行</h4>
+<p><strong>核心思路。</strong> <strong>每张卡放置同一份完整的 VAE 解码器权重</strong>，将视频 latent 切分成多个块分给多卡并行解码；本质是数据分块并行，不切分 VAE 权重。</p>
+<h3 id="2-2-注意力优化">2.2 注意力优化</h3>
+<p>十几秒 768p 视频的序列长度轻松达到数万甚至十万级 token；自注意力计算量随序列长度平方级增长，是视频生成推理的首要瓶颈。</p>
+<p>当前主流优化可归为 ：</p>
+<ol>
+<li><strong>免训练块稀疏</strong>（传统硬伤 → Sol-Attn → Spark-Attn）：不改权重，跳过 80%–90% 低分块并用近似补偿保画质；</li>
+<li><strong>低比特量化与融合</strong>（SageAttention → SpargeAttn）：不改权重，利用硬件低比特算力，且可与稀疏跳过融进同一算子；</li>
+<li><strong>可训练稀疏与混合线性</strong>（VSA → SLA → VDN-H3）：通过微调或蒸馏，从「块均值粗粒度压缩兜底」演进到「线性注意力兜底长程」。</li>
+</ol>
+<h4 id="免训练稀疏注意力：传统硬伤-→-Sol-Attn-→-Spark-Attn">免训练稀疏注意力：传统硬伤 → Sol-Attn → Spark-Attn</h4>
+<h5 id="传统块级稀疏注意力的硬伤">传统块级稀疏注意力的硬伤</h5>
+<p>长视频里的远程块贡献微弱，早期免训练块稀疏分两类，各有明显硬伤：</p>
+<ul>
+<li><strong>静态窗口（STA，Sliding Tile Attention）</strong>：按固定尺寸切 3D 窗口，只算局部邻近窗口、窗外全跳过，容易丢失远端重要信息。</li>
+<li><strong>动态选块（常规 Top-K）</strong>：先算完整张「Q 块 × K 块」粗分数表落进显存（HBM）再排序挑 Top-K，既因<strong>粗表写回显存与排序消耗大量带宽与算力</strong>，又因<strong>一刀切硬丢低分块</strong>导致复杂区域名额不足、远程背景的光线色调丢失。</li>
+</ul>
+<h5 id="Sol-Attn：流式动态阈值-均值补偿">Sol-Attn：流式动态阈值 + 均值补偿</h5>
+<p><strong>核心思路。</strong> 用单次在线 softmax 流式扫描同时化解上述硬伤——<strong>不落完整分数表、按行动态定预算、低分块低成本近似补偿</strong>。 <a class="link"   href="https://arxiv.org/html/2607.24027v1#S3" >Sol-Attn 论文 §3<i class="fas fa-external-link-alt"></i></a></p>
+<p><strong>块级分数与分布直觉。</strong> 将序列按固定大小打包求均值（如 6400 个 token 每 64 个成 1 块 → 100 块），拿当前 Q 块均值与全部 K 块均值点积，即得到一行 100 个粗略块分数。该行分数近似正态分布，经 softmax 后高分被放大、低分趋近 0，因此只将高于 <code>μ + βσ</code> 的少数高分块展开做 <code>64 × 64</code> 精算，其余走低成本补偿（如图 3）。</p>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193401388.png"  alt="Sol-Attn 块级分数与动态阈值分布示意图"></p>
+<p><em>图 3. Sol-Attn 块级分数与动态阈值筛选示意。</em></p>
+<p><strong>核心机制（三步融在同一次在线 softmax 内）：</strong></p>
+<ul>
+<li><strong>1. 扫描前推算动态阈值</strong>：提前统计全部 K 块均值的全局量（所有 Q 块共用），扫描前直接算出当前行的均值 <code>μ</code> 与标准差 <code>σ</code>，定出阈值 <code>μ + βσ</code>（β 越大精算块越少），不同 Q 块自然获得不同精算名额。</li>
+<li><strong>2. 流式在线选块与精算</strong>：逐段扫描 K 块均值并现场算块分数，超过阈值立刻在片上读原始 K、V 做精确计算、算完即消费，全程不往 HBM 写分数表。</li>
+<li><strong>3. 低分块零阶近似补偿（不硬丢块）</strong>：未达阈值的低分块假设块内 <code>B</code> 个 token 差异很小，近似为 <code>B</code> 个相同的块均值代表；直接复用选块阶段算好的分数、仅读 1 个 V 块均值代表即可完成整块补偿（无需回显存重读原始 K、V），并入同一次在线 softmax 归一化，低成本保住远程背景语境。</li>
+</ul>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193356779.png"  alt="Sol-Attn 论文图 4，展示在线选块、精确计算和低分块近似补偿"></p>
+<p><em>图 4. Sol-Attn 单次在线 softmax 融合动态阈值选块、高分块精确计算与低分块近似补偿流程。</em></p>
+<ul>
+<li><strong>为什么 K 先求了均值，Q 却没先求均值？</strong>：左黄块 <code>Q</code> 保留当前块内全部 B 个 token，先与紫块 <code>Pooled K</code> 相乘得到 <code>B × 3</code> 绿矩阵，再沿 Q 行求 <code>Mean</code> 比对阈值生成 <code>Mask</code>。不先对 Q 求均值，是因为<strong>每个 Q token 做低分块补偿时必须保留各自对低分 K 块的独立分数</strong>——先乘再求 <code>Mean</code> 既能拿到相同的块级路由，又能把 <code>Mask = 0</code> 的竖列（图中 4 格绿条）直接复用给各 Q token 做补偿。</li>
+</ul>
+<p><strong>在 H3 上的范围。</strong> Sol-H3 仅在目标视频 token 间做稀疏计算，文本、参考画面、音频及前两层主块保持稠密。</p>
+<h5 id="Spark-Attn：更好的分块-更好的补偿（Sol-Attn-的精度升级版）">Spark-Attn：更好的分块 + 更好的补偿（Sol-Attn 的精度升级版）</h5>
+<p><strong>核心思路。</strong> 免训练，沿用 Sol-Attn「高分块精算 + 低分块补偿」的双分支骨架，在其基础上做了<strong>两个核心优化</strong>： <a class="link"   href="https://arxiv.org/html/2611.24256v1#S3" >Spark-H3 论文 §3<i class="fas fa-external-link-alt"></i></a></p>
+<ol>
+<li><strong>更好的分块（<code>Spark-Reblock</code>，重点）</strong>：不再按时空位置死板切块，而是先重排序，把注意力偏好相近的 token 聚到同一块；</li>
+<li><strong>更好的补偿（<code>Spark-Reweight</code>）</strong>：低分块不再等权平均，改用更精细的加权汇总与权重校准。</li>
+</ol>
+<p><strong>核心机制：</strong></p>
+<ul>
+<li><strong>优化一：更好的分块——<code>Spark-Reblock</code>（重点）</strong>：Sol-Attn 按固定时空网格切块，容易把「关注前景人物」和「关注远处天空」的 token 混在同一块，导致块均值失真、选块打偏；而传统聚类分出的块大小参差不齐，不利于 GPU 规整计算。<code>Spark-Reblock</code> 分三步实现「高纯度 + 统一块尺寸」：
+<ol>
+<li><strong>低成本估计注意力偏好（核心技巧）</strong>：判断两个 Key（<code>k₁、k₂</code>）的偏好是否相近，本质是看它们对全体 Query 的打分向量 <code>Q k₁</code> 与 <code>Q k₂</code> 余弦相似度高不高，但直接算全表会退化回 <code>O(N²)</code>。论文利用恒等式 <code>(Q k₁)ᵀ(Q k₂) = k₁ᵀ(QᵀQ)k₂</code>——只需随机抽样一小批 Q，估出极小的 <code>d × d</code>（如 <code>128 × 128</code>）二阶矩方阵 <code>M_Q = QᵀQ/N</code>，提前用 <code>M_Q^(1/2)</code> 对每个 Key 做轻量变换得到 <code>z = M_Q^(1/2) k</code>（相当于把 Q 在乎的维度拉长、不在乎的维度压扁）。此后直接拿 <code>d</code> 维向量 <code>z₁、z₂</code> 算余弦相似度，即可在数学上等价比对完整 <code>N</code> 维打分表，彻底绕开 <code>N × N</code> 计算。</li>
+<li><strong>递归按中位数对半切分</strong>：每层从当前组仅抽 32 个样本点，找出偏好反差最大的两极代表（<code>μ₋、μ₊</code>），给组内每个 token 计算标量分 <code>cos(z, μ₊) - cos(z, μ₋)</code> 排序，再<strong>按名次在正中间对半切开</strong>，递归等量二分直至每块严丝合缝刚好 <code>b</code> 个 token（默认 64 个）。</li>
+<li><strong>工程降开销</strong>：一次打包执行 4 层二分（直接一分为 16，复杂度 <code>O(N log N)</code>）；Spark-H3 默认仅按 K 算一次重排并同步套用到 Q、K、V，按新块均值挑出 Top-<code>ρ</code>（如 10%/20%）精算，算完注意力后再按原序还原。</li>
+</ol>
+</li>
+<li><strong>优化二：更好的补偿——<code>Spark-Reweight</code></strong>：由于 softmax 含非线性指数，Sol-Attn 对低分块做等权平均会系统性低估含少数重要 token 的块权重并稀释其 V。<code>Spark-Reweight</code> 改为以每个头的全局均值 Query <code>q̄</code> 为锚点，对块内 K、V 做<strong>注意力加权平均</strong>构造压缩代表，并顺带测算一个常数偏置 <code>β</code> 加回分数以校准被压低的总权重（每块只算一次、全体 Q 共享）。</li>
+</ul>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193351715.png"  alt="Spark-Attn 论文图 3：Spark-Reblock 与 Spark-Reweight 整体流程"></p>
+<p><em>图 5. Spark-Attn 流程：先经 Spark-Reblock 偏好感知重分块，再结合精确分支与 Spark-Reweight 加权补偿分支完成计算。</em></p>
+<h4 id="低比特稠密与稀疏量化融合">低比特稠密与稀疏量化融合</h4>
+<p>两条递进路线：<strong>SageAttention</strong> 纯做注意力低比特量化（不稀疏）；<strong>SpargeAttn</strong> 直接在 SageAttention 底座上加两道跳过关卡，实现「稀疏 + 低比特」融合。</p>
+<h5 id="SageAttention-低比特注意力">SageAttention 低比特注意力</h5>
+<p><strong>核心思路。</strong> 免训练、直接量化注意力内部两次核心矩阵乘（<code>Q × Kᵀ</code> 与 <code>P × V</code>）以释放硬件低比特算力：</p>
+<ul>
+<li><strong>SageAttention2（Hopper / Ada 通用，INT4 + FP8）</strong>：先对 <code>Q、K</code> 做离群值平滑再量化到 <strong>INT4</strong> 算 <code>Q × Kᵀ</code>；由于 softmax 后的权重 <code>P</code> 呈高度长尾分布且 <code>V</code> 对误差更敏感，二次矩阵乘 <code>P × V</code> 保留动态范围更宽的 <strong>FP8（E4M3）</strong>（约 2× 加速且精度接近 FP16）。</li>
+<li><strong>SageAttention3（Blackwell <code>sm_120</code> 原生全 FP4）</strong>：面向 Blackwell FP4 Tensor Core（如 RTX 5090 / RTX PRO 5000 Blackwell，B200 <code>sm_100</code> 默认不支持），将 <code>Q × Kᵀ</code> 与 <code>P × V</code> <strong>全部压至 FP4</strong>。核心通过两项设计保住画质：一是 <strong><code>1 × 16</code> 微缩放 FP4（NVFP4）</strong>，每 16 个元素共用 1 个 FP8 缩放因子，把离群值锁在微块内；二是对 <code>P</code> 做<strong>两级量化</strong>，先按行整体放大以充分利用 FP8 缩放因子的动态范围，再切微块量化为 FP4，避免 <code>[0, 1]</code> 窄区间掉精度。 <a class="link"   href="https://arxiv.org/html/2505.11594v1#S3" >SageAttention3 论文 §3<i class="fas fa-external-link-alt"></i></a></li>
+</ul>
+<h5 id="SpargeAttn-免训练稀疏-低比特融合注意力">SpargeAttn 免训练稀疏 + 低比特融合注意力</h5>
+<p><strong>核心思路。</strong> 在 FlashAttention 分块框架内把<strong>免训练块稀疏</strong>与 <strong>SageAttention 低比特量化</strong>直接融进同一个算子，对语言、图像、视频模型均即插即用（SGLang 与 vLLM-Omni 均已原生接入 <code>SPARGE_ATTN</code>）。 <a class="link"   href="https://arxiv.org/html/2502.18137v1#S3" >SpargeAttn 论文 §3<i class="fas fa-external-link-alt"></i></a></p>
+<p><strong>核心机制（SageAttention 低比特底座 + 两道跳过关卡）。</strong> 标准注意力包含两次矩阵乘（① 算打分 <code>Q × Kᵀ</code>、② 加权求和 <code>P × V</code>）。SpargeAttn 直接以 <strong>SageAttention 低比特算子</strong>为底座（进内循环前 Q、K、V 已做好平滑与低比特量化），并在两次低比特矩阵乘前各设一道「跳过关卡」，把稀疏减量与低比特提速叠在一起：</p>
+<ul>
+<li><strong>第一关（算 <code>Q × Kᵀ</code> 之前，两步全跳）</strong>：先检查每个 Q 块、K 块的<strong>块内自相似度</strong>（块内 token 越相似，块均值越具代表性；若差异过大则保守放行，防止误删），再拿块均值快速预测稀疏掩码 <code>M_g</code>。一旦判为低贡献块，<strong>直接跳过该块的 <code>Q × Kᵀ</code> 与 <code>P × V</code> 两次矩阵乘</strong>，连原始 K、V 都不读。</li>
+<li><strong>第二关（算完低比特 <code>Q × Kᵀ</code> 之后、算 <code>P × V</code> 之前，零成本二次过滤）</strong>：通过第一关的块会直接走 <strong>SageAttention 低比特矩阵乘（INT8 / INT4）</strong> 算完 <code>Q × Kᵀ</code> 并进入在线 softmax。在线 softmax 本来就要维护整行目前见过的<strong>全局最高分</strong>，此时顺带比对当前块的局部最高分与全局最高分——若差距显著（经指数衰减后权重几乎归 0），就<strong>直接跳过随后的低比特 <code>P × V</code> 矩阵乘（FP8）</strong>，连 V 都不读、输出原样不动，几乎零额外开销。</li>
+</ul>
+<h4 id="可训练稀疏与混合线性注意力（微调-蒸馏路线）">可训练稀疏与混合线性注意力（微调/蒸馏路线）</h4>
+<p><strong>核心思路。</strong> 通过微调或蒸馏突破免训练稀疏上限，三类方法（VSA → SLA → VDN-H3）均采用「精确稀疏 + 全局兜底」双分支，演进重点在于<strong>兜底分支越来越强、路由越来越省</strong>：</p>
+<h5 id="VSA（块均值压缩分支-Top-K-精算）">VSA（块均值压缩分支 + Top-K 精算）</h5>
+<p>将三维视频按 <code>4 × 4 × 4</code>（每块 64 个 token）切块，分「粗、细」两条分支计算并用可学习门控融合。<strong>H3 落地</strong>：FastH3 8-Step V2（VSA + 8 步 DMD2 蒸馏）。 <a class="link"   href="https://arxiv.org/abs/2505.13389" >VSA 论文<i class="fas fa-external-link-alt"></i></a></p>
+<ul>
+<li><strong>粗分支（Coarse，全局压缩 + 选块）</strong>：把每块内 64 个 token 的 <code>Q、K、V</code> 各自求平均，将序列压缩 64 倍（如 6400 token → 100 个块代表），在这 100 个块代表间算一遍<strong>全量稠密注意力</strong>——既产出兜底全局上下文的粗粒度输出 <code>output_coarse</code>（还原分配回块内 64 个 token），又顺手按分数挑出 <strong>Top-K 关键块</strong>交给细分支。</li>
+<li><strong>细分支（Fine，局部精算）</strong>：只展开粗分支挑出的 Top-K 关键块，做<strong>逐 token 精确注意力</strong>得到 <code>output_fine</code>，其余未选中块在这一路直接跳过。</li>
+<li><strong>门控融合</strong>：两路输出按可学习门控权重相加（<code>output_coarse × g_c + output_fine × g_f</code>），兼顾全局语境与局部细节。</li>
+</ul>
+<h5 id="SLA（动态稀疏-常规-O-N-线性分支）">SLA（动态稀疏 + 常规 <code>O(N)</code> 线性分支）</h5>
+<p>高秩关键块走稀疏 Softmax、低秩边缘块改由 <code>O(N)</code> 线性注意力兜底、极微弱块直接跳过。 <a class="link"   href="https://arxiv.org/abs/2509.24006" >SLA 论文<i class="fas fa-external-link-alt"></i></a></p>
+<ul>
+<li><strong>动态稀疏（与 VSA 的区别）</strong>：SLA 同样先对 <code>Q、K</code> 块均值算粗分数来做动态选块（按行将块分为高分关键块、中等边缘块、极低分可忽略块三档），但<strong>不再像 VSA 那样用块均值去算一遍粗粒度常规 Softmax 输出</strong>——块均值粗分数<strong>只用来选块分类</strong>；选完后仅关键块走稀疏 Softmax 精算，中等边缘块<strong>彻底改走下方的 <code>O(N)</code> 线性注意力</strong>做 token 级兜底（极微弱块跳过），可将稀疏度推高至约 95%。</li>
+<li><strong>线性注意力</strong>：标准注意力必须先算 <code>Q × Kᵀ</code>（生成 <code>N × N</code> 大表）再乘 <code>V</code>，呈 <code>O(N²)</code> 复杂度。线性注意力去掉 <code>softmax</code>，对 <code>Q、K</code> 做非负映射 <code>φ(·)</code> 后利用乘法结合律<strong>改先算 <code>φ(K)ᵀ × V</code></strong>（压成一个固定 <code>d × d</code> 全局汇总矩阵），再让 <code>φ(Q)</code> 去乘该小矩阵——全程不产生 <code>N × N</code> 表，复杂度降为 <code>O(N)</code>，适合低成本兜底低秩全局语境，再由稀疏 Softmax 补足精细局部交互。</li>
+</ul>
+<h5 id="VDN-H3（固定帧窗口-Video-DeltaNet-线性记忆）">VDN-H3（固定帧窗口 + Video DeltaNet 线性记忆）</h5>
+<p>按帧距离拆两路并门控融合，<strong>免去动态选块开销</strong>——邻近帧走局部窗口 Softmax（文本、音频及锚点帧保持全局可见），窗口外远程帧由<strong>双向 Video DeltaNet</strong> 兜底长程。</p>
+<ul>
+<li><strong>双向 Video DeltaNet</strong>：普通线性注意力把所有帧的特征不断往固定记忆矩阵里「硬叠加」，长视频越堆越糊；<strong>DeltaNet（Delta Rule）</strong> 改为**「先查旧记忆、按误差擦旧写新」**，长程记忆更清晰。面向视频还做了两项定制：① <strong>按帧联合更新</strong>：整帧所有空间 token 一次性联合求解更新记忆矩阵（避免同帧相似像素写入冲突，且高度并行）；② <strong>双向扫描</strong>：视频去噪需要同时看前后文，沿时间轴从前往后、从后往前各扫一遍汇总远程记忆。</li>
+</ul>
+<img     src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193345134.svg"   alt="VDN 论文图 2：局部窗口 Softmax 与远程线性注意力的分配示意图" style="zoom: 67%;" >
+<p><em>图 6. VDN-H3 注意力分配：邻近帧块走局部窗口 Softmax、窗口外远程帧走线性注意力，文本/音频与锚点帧全局可见。</em></p>
+<h3 id="2-3-缓存类方法">2.3 缓存类方法</h3>
+<p>缓存优化分两条线：<strong>近似跳步缓存</strong>（跳过部分 DiT 去噪步计算：TeaCache、Cache-DiT）与<strong>精确无损缓存</strong>（离线预计算并复用完全不变的时间步调制参数：AdaLN 预计算）。</p>
+<h4 id="TeaCache-复用去噪残差">TeaCache 复用去噪残差</h4>
+<p><strong>核心思路。</strong> 整段 DiT 主干全跳 + 离线多项式拟合判定——相邻去噪步输入变化较小时，直接复用上次主干残差跳过整段前向：</p>
+<ul>
+<li><strong>何时跳过（阈值判定）</strong>：计算相邻两步进入第 1 个 DiT 块前、经 AdaLN 调制后输入的<strong>相对变化率</strong>。由于输入变化率与真实主干输出变化存在非线性尺度偏差，需先经<strong>离线多项式校正</strong>映射回输出尺度，再从上次完整计算步起逐轮累加并与阈值比较（如 vLLM-Omni 对 H3 默认 <code>0.17</code>）。</li>
+<li><strong>如何复用（残差直通）</strong>：缓存上次完整跑完 DiT 主干的残差（<code>主干输出 - 主干输入</code>）——低于阈值时跳过全部 DiT 主干块，直接将缓存残差加回当前输入走输出头与采样器；达到阈值时完整重算主干、刷新缓存并清零累计值（首末步强制重算）。</li>
+</ul>
+<h4 id="Cache-DiT">Cache-DiT</h4>
+<p><strong>核心思路。</strong> 算头尾、跳中间（免拟合）+ 泰勒趋势预测——针对 TeaCache 需离线拟合多项式、且连跳多步直接复用旧残差易漂移的问题，<strong>Cache-DiT</strong> 组合了两项机制（对比见图 7）：</p>
+<ul>
+<li><strong>DBCache（双块缓存，免拟合判定）</strong>：每步先正常算最前面几个 DiT 块，衡量其输出残差的相对变化——若低于阈值，跳过中间绝大部分块，仅补算末尾几个收尾块，无需离线拟合、跨模型更稳。</li>
+<li><strong>TaylorSeer（从「直接复用」升级为「泰勒预测」）</strong>：DiT 特征随时间步连续平滑演化、相邻步变化率稳定。每次完整计算后将最近几步特征相减，同步缓存<strong>变化速度（一阶差分）<strong>与</strong>变化加速度（二阶差分）</strong>；跳步时按 <code>旧特征 + 速度 × 步距 + 加速度修正</code> 往前外推，而非直接复用旧值。工程上通常只用 <strong>1 阶（仅速度，如 Cache-DiT 常用 <code>order=1</code>）或 2 阶（速度 + 加速度）</strong>，已能拿到绝大部分收益。</li>
+</ul>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261204193339457.png"  alt="TeaCache 与 Cache-DiT 对比示意图：纵向跳层机制与横向泰勒预测对比"></p>
+<p><em>图 7. TeaCache 与 Cache-DiT（DBCache + TaylorSeer）在纵向跳层与横向跳步预测上的对比。</em></p>
+<h4 id="AdaLN-预计算">AdaLN 预计算</h4>
+<p><strong>核心思路。</strong> 采样日程固定后，各层每步所需的调制参数都是常量，提前算好查表即可同时减少重复计算和权重常驻显存。</p>
+<p><strong>核心机制。</strong> H3 的 AdaLN 投影层<strong>只接收当前时间步/噪声强度</strong>，完全不依赖用户输入内容。因此一旦模型权重、采样步数与噪声日程固定（如固定 20 步或 50 步 Euler），「每一层 × 每一个时间步」算出的缩放、偏移、门控等调制参数对所有请求都是完全相同的常数——只需离线提前算好存成极小的查找表，推理时按步号直接查表。H3 的 33B 参数中约 <strong>13B</strong> 为这类投影，开启预计算后连这部分投影权重都无需常驻显存，同时省去每步重复计算。 <a class="link"   href="https://arxiv.org/html/2609.35110v1#S4.SS1" >Sol-H3 论文 §4.1<i class="fas fa-external-link-alt"></i></a></p>
+<h3 id="2-4-蒸馏">2.4 蒸馏</h3>
+<p><strong>核心思路。</strong> 与不改权重的跳步缓存（通常省 2×–3× 步数）不同，蒸馏通过重训或微调学生权重，可将 20–50 步压至 <strong>4–8 步</strong>：</p>
+<ul>
+<li><strong>少步蒸馏（压缩总步数）</strong>：主流两条路线——<strong>轨迹拉直/一致性路线</strong>（如 Consistency Models、Rectified Flow）强迫学生一步跨越多步，训练稳但极少步时细节偏软；**分布匹配路线（DMD / DMD2，当前视频主力）**不强求对齐教师中间轨迹，而是借助教师与实时伪样本裁判对齐最终生成分布，<strong>DMD2</strong> 进一步去掉昂贵的回归数据配对并引入 GAN 损失，显著提升少步锐度。</li>
+<li><strong>H3 落地</strong>：工程上常将 DMD/DMD2 与可训练稀疏/混合注意力（或 LoRA）联合蒸馏，例如 <strong>FastH3 8-Step V2</strong>（VSA + DMD2）与 <strong>VDN-H3</strong>（混合注意力 + DMD）均可压至 <strong>8 步</strong>完成去噪（部署需匹配固定时间步阶梯，且通常不再叠加跳步缓存）。</li>
+</ul>
+<h3 id="2-5-量化">2.5 量化</h3>
+<p><strong>核心思路。</strong> 对 DiT 里的 <strong>QKV / O 投影与 FFN 线性层</strong>做权重与激活量化，压缩显存并加速矩阵乘（区别于 §2.2 仅量化注意力内部激活的 SageAttention）：</p>
+<ul>
+<li><strong>主流精度</strong>：生产主力为近乎无损的 <strong>FP8 / MXFP8</strong>（Hopper 在线 FP8、Blackwell 原生 MXFP8）；极限压显存可用 Blackwell <strong>FP4</strong>。</li>
+<li><strong>敏感层保原精度</strong>：通常只量化中间 DiT 主块的线性层（如 Sol-H3 仅量化第 2–46 块），首尾块、AdaLN 与 VAE 保留 BF16 / FP16。</li>
+</ul>
+<h3 id="2-6-多阶段由粗到细生成">2.6 多阶段由粗到细生成</h3>
+<p><strong>核心思路。</strong> 视频去噪前大半步主要定构图与运动，最后几步才修高频纹理；而分辨率减半可让 token 数降为 <strong>1/4</strong>、注意力算力直接降为 <strong>1/16</strong>。</p>
+<ul>
+<li><strong>两阶段串联流程</strong>：<strong>Stage 1</strong> 先在低分辨率跑完整去噪定下结构、动作与音画同步 → 在 <strong>latent 空间</strong>直接放大视频分辨率 → <strong>Stage 2</strong> 掺入轻噪声后，在高分辨率下仅跑 <strong>3–5 步</strong>精修补回纹理锐度，端到端算力可降低数倍。</li>
+<li><strong>典型代表（MAGI-2）</strong>：MAGI-2 Preview 即采用该方案——Stage 1 由 228 GB 的 MoE 主干（<code>magi2_preview</code>）在低分辨率完成去噪，Stage 2 切换至仅 14 GB 的轻量精修模型（<code>magi2_refiner</code>）跑 <strong>5 步</strong>直接拉至 1080p。（MiniMax H3 开源版目前为单阶段直接生成 768p，若需上探 1080p/2K 同样可外接独立精修/超分管线。）</li>
+</ul>
+
+          
+        </div>
+
+        
+
+        <div class="post-bottom-tags-and-share border-box">
+          <div>
+            
+              <ul class="post-tags-box border-box">
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/Work/">Work</a>
+                  </li>
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/%E5%A4%9A%E6%A8%A1%E6%80%81/">多模态</a>
+                  </li>
+                
+              </ul>
+            
+          </div>
+          <div>
+            
+          </div>
+        </div>
+
+        
+
+        
+          <div class="post-nav border-box">
+            
+            
+              <div class="next-post">
+                <a class="next"
+                  rel="next"
+                  href="/2026/11/09/Work/done/Fused_MoE%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/"
+                  title="Fused MoE 与变长处理"
+                >
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">Fused MoE 与变长处理</span>
+                    <span class="post-nav-item">Next posts</span>
+                  </span>
+                  <span class="right arrow-icon flex-center">
+                    <i class="fas fa-chevron-right"></i>
+                  </span>
+                </a>
+              </div>
+            
+          </div>
+        
+
+        
+          
+
+
+
+
+
+
+        
+      </div>
+    </div>
+
+    
+      <div class="pc-post-toc right-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">视频生成推理 Infra 技术调研</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%8E%A8%E7%90%86%E6%B5%81%E7%A8%8B"><span class="nav-text">1. 推理流程</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-DiT-%E4%B8%8E%E5%8E%BB%E5%99%AA%E5%BE%AA%E7%8E%AF"><span class="nav-text">1.1 DiT 与去噪循环</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-MiniMax-H3-%E6%9E%B6%E6%9E%84"><span class="nav-text">1.2 MiniMax H3 架构</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96%E6%8A%80%E6%9C%AF"><span class="nav-text">2. 推理优化技术</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%B9%B6%E8%A1%8C"><span class="nav-text">2.1 并行</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BA%8F%E5%88%97%E5%B9%B6%E8%A1%8C%EF%BC%88SP-%EF%BC%89"><span class="nav-text">序列并行（SP ）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C%EF%BC%88TP%EF%BC%89"><span class="nav-text">张量并行（TP）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#VAE-%E5%88%86%E5%9D%97%E5%B9%B6%E8%A1%8C"><span class="nav-text">VAE 分块并行</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E6%B3%A8%E6%84%8F%E5%8A%9B%E4%BC%98%E5%8C%96"><span class="nav-text">2.2 注意力优化</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%8D%E8%AE%AD%E7%BB%83%E7%A8%80%E7%96%8F%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%9A%E4%BC%A0%E7%BB%9F%E7%A1%AC%E4%BC%A4-%E2%86%92-Sol-Attn-%E2%86%92-Spark-Attn"><span class="nav-text">免训练稀疏注意力：传统硬伤 → Sol-Attn → Spark-Attn</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E4%BC%A0%E7%BB%9F%E5%9D%97%E7%BA%A7%E7%A8%80%E7%96%8F%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E7%A1%AC%E4%BC%A4"><span class="nav-text">传统块级稀疏注意力的硬伤</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Sol-Attn%EF%BC%9A%E6%B5%81%E5%BC%8F%E5%8A%A8%E6%80%81%E9%98%88%E5%80%BC-%E5%9D%87%E5%80%BC%E8%A1%A5%E5%81%BF"><span class="nav-text">Sol-Attn：流式动态阈值 + 均值补偿</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Spark-Attn%EF%BC%9A%E6%9B%B4%E5%A5%BD%E7%9A%84%E5%88%86%E5%9D%97-%E6%9B%B4%E5%A5%BD%E7%9A%84%E8%A1%A5%E5%81%BF%EF%BC%88Sol-Attn-%E7%9A%84%E7%B2%BE%E5%BA%A6%E5%8D%87%E7%BA%A7%E7%89%88%EF%BC%89"><span class="nav-text">Spark-Attn：更好的分块 + 更好的补偿（Sol-Attn 的精度升级版）</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BD%8E%E6%AF%94%E7%89%B9%E7%A8%A0%E5%AF%86%E4%B8%8E%E7%A8%80%E7%96%8F%E9%87%8F%E5%8C%96%E8%9E%8D%E5%90%88"><span class="nav-text">低比特稠密与稀疏量化融合</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#SageAttention-%E4%BD%8E%E6%AF%94%E7%89%B9%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="nav-text">SageAttention 低比特注意力</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#SpargeAttn-%E5%85%8D%E8%AE%AD%E7%BB%83%E7%A8%80%E7%96%8F-%E4%BD%8E%E6%AF%94%E7%89%B9%E8%9E%8D%E5%90%88%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="nav-text">SpargeAttn 免训练稀疏 + 低比特融合注意力</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8F%AF%E8%AE%AD%E7%BB%83%E7%A8%80%E7%96%8F%E4%B8%8E%E6%B7%B7%E5%90%88%E7%BA%BF%E6%80%A7%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%88%E5%BE%AE%E8%B0%83-%E8%92%B8%E9%A6%8F%E8%B7%AF%E7%BA%BF%EF%BC%89"><span class="nav-text">可训练稀疏与混合线性注意力（微调&#x2F;蒸馏路线）</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#VSA%EF%BC%88%E5%9D%97%E5%9D%87%E5%80%BC%E5%8E%8B%E7%BC%A9%E5%88%86%E6%94%AF-Top-K-%E7%B2%BE%E7%AE%97%EF%BC%89"><span class="nav-text">VSA（块均值压缩分支 + Top-K 精算）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#SLA%EF%BC%88%E5%8A%A8%E6%80%81%E7%A8%80%E7%96%8F-%E5%B8%B8%E8%A7%84-O-N-%E7%BA%BF%E6%80%A7%E5%88%86%E6%94%AF%EF%BC%89"><span class="nav-text">SLA（动态稀疏 + 常规 O(N) 线性分支）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#VDN-H3%EF%BC%88%E5%9B%BA%E5%AE%9A%E5%B8%A7%E7%AA%97%E5%8F%A3-Video-DeltaNet-%E7%BA%BF%E6%80%A7%E8%AE%B0%E5%BF%86%EF%BC%89"><span class="nav-text">VDN-H3（固定帧窗口 + Video DeltaNet 线性记忆）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E7%BC%93%E5%AD%98%E7%B1%BB%E6%96%B9%E6%B3%95"><span class="nav-text">2.3 缓存类方法</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#TeaCache-%E5%A4%8D%E7%94%A8%E5%8E%BB%E5%99%AA%E6%AE%8B%E5%B7%AE"><span class="nav-text">TeaCache 复用去噪残差</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Cache-DiT"><span class="nav-text">Cache-DiT</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#AdaLN-%E9%A2%84%E8%AE%A1%E7%AE%97"><span class="nav-text">AdaLN 预计算</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E8%92%B8%E9%A6%8F"><span class="nav-text">2.4 蒸馏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E9%87%8F%E5%8C%96"><span class="nav-text">2.5 量化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E5%A4%9A%E9%98%B6%E6%AE%B5%E7%94%B1%E7%B2%97%E5%88%B0%E7%BB%86%E7%94%9F%E6%88%90"><span class="nav-text">2.6 多阶段由粗到细生成</span></a></li></ol></li></ol></li></ol>
+  </div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+        
+      </div>
+    </div>
+
+    <div class="page-main-content-bottom border-box">
+      
+<footer class="footer border-box">
+  <div class="copyright-info info-item">
+  &copy;&nbsp;<span>2022</span>&nbsp;-&nbsp;2026
+  
+      &nbsp;<i class="fas fa-heart icon-animate"></i>&nbsp;&nbsp;<a href="/">eric</a>
+    
+  </div>
+
+  <div class="theme-info info-item">
+    Powered by&nbsp;<a target="_blank" href="https://hexo.io">Hexo</a>&nbsp;&&nbsp;Theme&nbsp;<a class="keep-version" target="_blank" href="https://github.com/XPoet/hexo-theme-keep">Keep</a>
+  </div>
+
+  
+
+  
+
+  
+</footer>
+
+    </div>
+  </div>
+
+  <!-- post tools -->
+  
+    <div class="post-tools right-toc">
+      <div class="post-tools-container border-box">
+  <ul class="post-tools-list border-box">
+    <!-- PC encrypt again -->
+    
+
+    <!-- PC TOC show toggle -->
+    
+      <li class="tools-item flex-center toggle-show-toc">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    <!-- PC go comment -->
+    
+
+    <!-- PC full screen -->
+    <li class="tools-item flex-center full-screen">
+      <i class="fa-solid fa-expand"></i>
+    </li>
+  </ul>
+</div>
+
+    </div>
+  
+
+  <!-- side tools -->
+  <div class="side-tools">
+    <div class="side-tools-container border-box ">
+  <ul class="side-tools-list side-tools-show-handle border-box">
+    <li class="tools-item tool-font-adjust-plus flex-center">
+      <i class="fas fa-search-plus"></i>
+    </li>
+
+    <li class="tools-item tool-font-adjust-minus flex-center">
+      <i class="fas fa-search-minus"></i>
+    </li>
+
+    <!-- toggle chinese -->
+    
+
+    <!-- toggle mode -->
+    
+      <li class="tools-item tool-toggle-theme-mode flex-center">
+        <i class="fas fa-moon"></i>
+      </li>
+    
+
+    <!-- rss -->
+    
+
+    <!-- to bottom -->
+    <li class="tools-item tool-scroll-to-bottom flex-center">
+      <i class="fas fa-arrow-down"></i>
+    </li>
+  </ul>
+
+  <ul class="exposed-tools-list border-box">
+    
+      <li class="tools-item toggle-show-toc-tablet flex-center">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    
+
+    <li class="tools-item tool-toggle-show flex-center">
+      <i class="fas fa-cog fa-spin"></i>
+    </li>
+
+    <li class="tools-item tool-scroll-to-top flex-center show-arrow">
+      <i class="arrow fas fa-arrow-up"></i>
+      <span class="percent"></span>
+    </li>
+  </ul>
+</div>
+
+  </div>
+
+  <!-- image mask -->
+  <div class="zoom-in-image-mask">
+  <img class="zoom-in-image">
+</div>
+
+
+  <!-- local search -->
+  
+    <div class="search-pop-overlay">
+  <div class="popup search-popup">
+    <div class="search-header">
+      <span class="search-input-field-pre">
+      <i class="fas fa-keyboard"></i>
+      </span>
+      <div class="search-input-container">
+        <input autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="Search..."
+            spellcheck="false"
+            type="search"
+            class="search-input"
+        >
+      </div>
+      <span class="close-popup-btn">
+        <i class="fas fa-times"></i>
+      </span>
+    </div>
+    <div id="search-result">
+      <div id="no-result">
+        <i class="fas fa-spinner fa-pulse fa-5x fa-fw"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+  <!-- tablet toc -->
+  
+    <div class="tablet-post-toc-mask">
+      <div class="tablet-post-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">视频生成推理 Infra 技术调研</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%8E%A8%E7%90%86%E6%B5%81%E7%A8%8B"><span class="nav-text">1. 推理流程</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-DiT-%E4%B8%8E%E5%8E%BB%E5%99%AA%E5%BE%AA%E7%8E%AF"><span class="nav-text">1.1 DiT 与去噪循环</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-MiniMax-H3-%E6%9E%B6%E6%9E%84"><span class="nav-text">1.2 MiniMax H3 架构</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96%E6%8A%80%E6%9C%AF"><span class="nav-text">2. 推理优化技术</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%B9%B6%E8%A1%8C"><span class="nav-text">2.1 并行</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BA%8F%E5%88%97%E5%B9%B6%E8%A1%8C%EF%BC%88SP-%EF%BC%89"><span class="nav-text">序列并行（SP ）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C%EF%BC%88TP%EF%BC%89"><span class="nav-text">张量并行（TP）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#VAE-%E5%88%86%E5%9D%97%E5%B9%B6%E8%A1%8C"><span class="nav-text">VAE 分块并行</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E6%B3%A8%E6%84%8F%E5%8A%9B%E4%BC%98%E5%8C%96"><span class="nav-text">2.2 注意力优化</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%8D%E8%AE%AD%E7%BB%83%E7%A8%80%E7%96%8F%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%9A%E4%BC%A0%E7%BB%9F%E7%A1%AC%E4%BC%A4-%E2%86%92-Sol-Attn-%E2%86%92-Spark-Attn"><span class="nav-text">免训练稀疏注意力：传统硬伤 → Sol-Attn → Spark-Attn</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E4%BC%A0%E7%BB%9F%E5%9D%97%E7%BA%A7%E7%A8%80%E7%96%8F%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E7%A1%AC%E4%BC%A4"><span class="nav-text">传统块级稀疏注意力的硬伤</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Sol-Attn%EF%BC%9A%E6%B5%81%E5%BC%8F%E5%8A%A8%E6%80%81%E9%98%88%E5%80%BC-%E5%9D%87%E5%80%BC%E8%A1%A5%E5%81%BF"><span class="nav-text">Sol-Attn：流式动态阈值 + 均值补偿</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Spark-Attn%EF%BC%9A%E6%9B%B4%E5%A5%BD%E7%9A%84%E5%88%86%E5%9D%97-%E6%9B%B4%E5%A5%BD%E7%9A%84%E8%A1%A5%E5%81%BF%EF%BC%88Sol-Attn-%E7%9A%84%E7%B2%BE%E5%BA%A6%E5%8D%87%E7%BA%A7%E7%89%88%EF%BC%89"><span class="nav-text">Spark-Attn：更好的分块 + 更好的补偿（Sol-Attn 的精度升级版）</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BD%8E%E6%AF%94%E7%89%B9%E7%A8%A0%E5%AF%86%E4%B8%8E%E7%A8%80%E7%96%8F%E9%87%8F%E5%8C%96%E8%9E%8D%E5%90%88"><span class="nav-text">低比特稠密与稀疏量化融合</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#SageAttention-%E4%BD%8E%E6%AF%94%E7%89%B9%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="nav-text">SageAttention 低比特注意力</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#SpargeAttn-%E5%85%8D%E8%AE%AD%E7%BB%83%E7%A8%80%E7%96%8F-%E4%BD%8E%E6%AF%94%E7%89%B9%E8%9E%8D%E5%90%88%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="nav-text">SpargeAttn 免训练稀疏 + 低比特融合注意力</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8F%AF%E8%AE%AD%E7%BB%83%E7%A8%80%E7%96%8F%E4%B8%8E%E6%B7%B7%E5%90%88%E7%BA%BF%E6%80%A7%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%88%E5%BE%AE%E8%B0%83-%E8%92%B8%E9%A6%8F%E8%B7%AF%E7%BA%BF%EF%BC%89"><span class="nav-text">可训练稀疏与混合线性注意力（微调&#x2F;蒸馏路线）</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#VSA%EF%BC%88%E5%9D%97%E5%9D%87%E5%80%BC%E5%8E%8B%E7%BC%A9%E5%88%86%E6%94%AF-Top-K-%E7%B2%BE%E7%AE%97%EF%BC%89"><span class="nav-text">VSA（块均值压缩分支 + Top-K 精算）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#SLA%EF%BC%88%E5%8A%A8%E6%80%81%E7%A8%80%E7%96%8F-%E5%B8%B8%E8%A7%84-O-N-%E7%BA%BF%E6%80%A7%E5%88%86%E6%94%AF%EF%BC%89"><span class="nav-text">SLA（动态稀疏 + 常规 O(N) 线性分支）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#VDN-H3%EF%BC%88%E5%9B%BA%E5%AE%9A%E5%B8%A7%E7%AA%97%E5%8F%A3-Video-DeltaNet-%E7%BA%BF%E6%80%A7%E8%AE%B0%E5%BF%86%EF%BC%89"><span class="nav-text">VDN-H3（固定帧窗口 + Video DeltaNet 线性记忆）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E7%BC%93%E5%AD%98%E7%B1%BB%E6%96%B9%E6%B3%95"><span class="nav-text">2.3 缓存类方法</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#TeaCache-%E5%A4%8D%E7%94%A8%E5%8E%BB%E5%99%AA%E6%AE%8B%E5%B7%AE"><span class="nav-text">TeaCache 复用去噪残差</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Cache-DiT"><span class="nav-text">Cache-DiT</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#AdaLN-%E9%A2%84%E8%AE%A1%E7%AE%97"><span class="nav-text">AdaLN 预计算</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E8%92%B8%E9%A6%8F"><span class="nav-text">2.4 蒸馏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E9%87%8F%E5%8C%96"><span class="nav-text">2.5 量化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E5%A4%9A%E9%98%B6%E6%AE%B5%E7%94%B1%E7%B2%97%E5%88%B0%E7%BB%86%E7%94%9F%E6%88%90"><span class="nav-text">2.6 多阶段由粗到细生成</span></a></li></ol></li></ol></li></ol>
+  </div>
+</div>
+
+      </div>
+    </div>
+  
+</main>
+
+
+
+
+
+<!-- common js -->
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/header-shrink.js"></script>
+
+<script src="/js/back2top.js"></script>
+
+<script src="/js/toggle-theme.js"></script>
+
+<script src="/js/code-block.js"></script>
+
+<script src="/js/main.js"></script>
+
+<script src="/js/libs/anime.min.js"></script>
+
+
+<!-- local search -->
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+<!-- lazyload -->
+
+
+<div class="">
+  <!-- home page -->
+  
+
+  <!-- post page -->
+  
+    <!-- post-helper -->
+    
+<script src="/js/post/post-helper.js"></script>
+
+
+    <!-- toc -->
+    
+      
+<script src="/js/post/toc.js"></script>
+
+    
+
+    <!-- copyright-info -->
+    
+
+    <!-- share -->
+    
+  
+
+  <!-- categories page -->
+  
+
+  <!-- links page -->
+  
+
+  <!-- photos page -->
+  
+
+  <!-- tools page -->
+  
+</div>
+
+<!-- mermaid -->
+
+  
+<script src="//cdn.jsdelivr.net/npm/mermaid@10.5.0/dist/mermaid.min.js"></script>
+
+
+
+
+
+
+<!-- pjax -->
+
+
+
+  
+    
+      
+<script class="custom-inject-js" src="/js/home-excerpts.js" data-pjax></script>
+
+    
+  
+
+</body>
+</html>

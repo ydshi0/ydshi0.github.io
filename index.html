@@ -238,6 +238,66 @@
           
           
             <h3 class="home-post-title border-box">
+              <a href="/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">
+                视频生成推理 Infra 技术调研
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              视频生成推理 Infra 技术调研
+1. 推理流程
+视频生成推理分三步：① 条件编码与初始化（编码提示词与可选参考素材，并初始化纯随机噪声 latent）→ ② 迭代去噪（外部采样器配合 DiT 多轮迭代，将随机噪声还原为干净 latent）→ ③ ...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%A4%9A%E6%A8%A1%E6%80%81/">多模态</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
               <a href="/2026/11/09/Work/done/Fused_MoE%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/">
                 Fused MoE 与变长处理
               </a>
@@ -478,8 +538,8 @@ SGLang HiCache 把 GPU、Host 和外部存储组织成三级 Prefix Cache，核�
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/07/21/Work/DSpark_%E5%88%86%E6%9E%90/">
-                DSpark
+              <a href="/2026/07/21/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86-Dspark/">
+                投机推理-DSpark
               </a>
             </h3>
           
@@ -491,9 +551,9 @@ SGLang HiCache 把 GPU、Host 和外部存储组织成三级 Prefix Cache，核�
 
     
       
-      #mjx-0e1a2d{
+      #mjx-f4420ac8{
         display:contents;
-        mjx-assistiv...
+        mjx-assist...
             
           </div>
 
@@ -528,7 +588,7 @@ SGLang HiCache 把 GPU、Host 和外部存储组织成三级 Prefix Cache，核�
   </div>
 
   
-    <a class="home-read-more" href="/2026/07/21/Work/DSpark_%E5%88%86%E6%9E%90/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2026/07/21/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86-Dspark/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -788,68 +848,6 @@ asyncio、线程池
 
   
     <a class="home-read-more" href="/2026/07/08/Work/%E5%86%85%E5%AD%98%E6%B1%A0%E8%AE%BE%E8%AE%A1/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/06/Work/done/PagedAttention_RadixAttention/">
-                PagedAttention &amp; RadixAttention
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              一. 动机
-朴素实现把每条序列的 KV 存成一整块物理连续显存：
-
-必须按 max_length 预留：不知道要生成多长，只能按最大长度占满 。实际用不到的部分全浪费，内部碎片多。
-无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/06/Work/done/PagedAttention_RadixAttention/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
