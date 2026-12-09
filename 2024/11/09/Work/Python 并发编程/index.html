@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  
+  
+  <meta name="description" content="一、进程、线程、协程与 GIL 1.1 基本概念  并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。 同步&#x2F;异步 vs 阻塞&#x2F;非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活。阻塞会让当前线程挂起干等；异步配合非阻塞则把等待交给内核或后台，当前执行流继续推进其他任务。     维度 多进程（multiprocessing）">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 并发编程">
+<meta property="og:url" content="https://ydshi0.github.io/2024/11/09/Work/Python%20%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/index.html">
+<meta property="og:site_name" content="introspection">
+<meta property="og:description" content="一、进程、线程、协程与 GIL 1.1 基本概念  并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。 同步&#x2F;异步 vs 阻塞&#x2F;非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活。阻塞会让当前线程挂起干等；异步配合非阻塞则把等待交给内核或后台，当前执行流继续推进其他任务。     维度 多进程（multiprocessing）">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011537058.svg">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011541694.svg">
+<meta property="article:published_time" content="2024-11-08T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T17:18:47.767Z">
+<meta property="article:author" content="eric">
+<meta property="article:tag" content="Work">
+<meta property="article:tag" content="工程与工具">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011537058.svg">
+  
+  <meta name="author" content="eric">
+  <link rel="canonical" href="https://ydshi0.github.io/2024/11/09/Work/Python%20%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/">
+  <title>Python 并发编程 | introspection</title>
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+  
+  
+<link rel="stylesheet" href="/font/css/fontawesome.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/regular.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/solid.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/brands.min.css">
+
+  
+    
+      
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+      
+    
+  
+  <script>
+    (function () {
+      let theme = localStorage.getItem('KEEP-THEME-STATUS');
+      let classname = "";
+      if (!theme || (JSON.parse(theme).isAutoTheme)){
+        classname = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? "dark-mode" : "light-mode";
+      }
+      else{
+        classname = JSON.parse(theme).isDark ? "dark-mode" : "light-mode";
+      }
+      document.documentElement.classList.add(classname);
+    })();
+  </script>
+  <script class="keep-theme-configurations">
+    const KEEP = window.KEEP || {}
+    KEEP.hexo_config = {"hostname":"ydshi0.github.io","root":"/","language":"en"}
+    KEEP.theme_config = {"base_info":{"title":"introspection","author":"eric","primary_color":"#0066cc","logo":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","favicon":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","avatar":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png"},"menu":{"home":"/","archives":"/archives","tags":"/tags","about":"/about"},"first_screen":{"enable":false,"background_img":"/images/bg.svg","background_img_dark":"/images/bg.svg","description":"Keep writing and Keep loving.","hitokoto":false},"social_contact":{"enable":false,"links":{"github":null}},"scroll":{"progress_bar":false,"percent":false,"hide_header":true},"home":{"announcement":null,"category":false,"tag":true,"post_datetime":null},"post":{"author_badge":{"enable":false,"level_badge":true,"custom_badge":["One","Two","Three"]},"word_count":{"word":false,"min2read":false},"datetime_format":"YYYY-MM-DD","copyright_info":false,"share":false,"reward":{"enable":false,"img_link":null,"text":null}},"code_block":{"tools":{"enable":true,"style":"default"},"highlight_theme":"default"},"toc":{"enable":true,"number":false,"expand_all":false,"init_open":false,"layout":"right"},"website_count":{"busuanzi_count":{"enable":false,"site_uv":false,"site_pv":false,"page_pv":false}},"local_search":{"enable":true,"preload":true},"comment":{"enable":false,"use":"valine","valine":{"appid":null,"appkey":null,"server_urls":null,"placeholder":null},"gitalk":{"github_id":null,"github_admins":null,"repository":null,"client_id":null,"client_secret":null,"proxy":null},"twikoo":{"env_id":null,"region":null,"version":"1.6.8"},"waline":{"server_url":null,"reaction":false,"version":2}},"rss":{"enable":false},"lazyload":{"enable":false},"cdn":{"enable":false,"provider":"jsdelivr","custom":{"enable":false,"url":null}},"pjax":{"enable":false},"footer":{"since":2022,"word_count":false,"record":{"enable":false,"list":[{"code":null,"link":null}]},"site_deploy":{"enable":false,"provider":"github","url":null}},"inject":{"enable":true,"css":["/css/custom.css"],"js":["/js/home-excerpts.js"]},"root":"","search_db_path":"keep-search.json","source_data":{},"version":"4.5.0"}
+    KEEP.language_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"}
+    KEEP.language_code_block = {"copy":"Copy code","copied":"Copied","fold":"Fold code block","folded":"Folded"}
+    KEEP.language_copy_copyright = {"copy":"Copy copyright info","copied":"Copied","title":"Original post title","author":"Original post author","link":"Original post link"}
+  </script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+<div class="progress-bar-container">
+  
+
+  
+</div>
+
+
+
+<main class="page-container border-box">
+  <!-- home first screen  -->
+  
+
+  <!-- page content -->
+  <div class="page-main-content border-box">
+    <div class="page-main-content-top">
+      
+<header class="header-wrapper">
+
+  <div class="border-box header-content">
+    <div class="left flex-start border-box">
+      
+        <a class="logo-image border-box" href="/">
+          <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+        </a>
+      
+      <a class="site-name border-box" href="/">
+        introspection
+      </a>
+    </div>
+
+    <div class="right border-box">
+      <div class="pc border-box">
+        <ul class="menu-list border-box">
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/">
+                
+                HOME
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/archives">
+                
+                ARCHIVES
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/tags">
+                
+                TAGS
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/about">
+                
+                ABOUT
+                
+              </a>
+              
+            </li>
+          
+          
+            <li class="menu-item search search-popup-trigger">
+              <i class="menu-text-color fas search fa-search"></i>
+            </li>
+          
+        </ul>
+      </div>
+      <div class="mobile border-box flex-start">
+        
+          <div class="icon-item search search-popup-trigger"><i class="fas fa-search"></i></div>
+        
+        <div class="icon-item menu-bar">
+          <div class="menu-bar-middle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-drawer">
+    <ul class="drawer-menu-list border-box">
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
+              
+              HOME
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
+              
+              ARCHIVES
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">
+              
+              TAGS
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
+              
+              ABOUT
+            </a>
+            
+          </label>
+          
+        </li>
+      
+    </ul>
+  </div>
+
+  <div class="window-mask"></div>
+
+</header>
+
+
+    </div>
+
+    <div class="page-main-content-middle border-box">
+
+      <div class="main-content border-box">
+        
+
+          
+<div class="fade-in-down-animation">
+  <div class="post-page-container border-box">
+    <div class="post-content-container border-box">
+      
+
+      <div class="post-content-bottom border-box">
+        
+          <div class="post-title">
+            Python 并发编程
+          </div>
+        
+
+        
+          <div class="post-header border-box">
+            
+              <div class="avatar-box border-box">
+                <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+              </div>
+            
+            <div class="info-box">
+              <div class="author border-box">
+                <span class="name">eric</span>
+                
+              </div>
+              <div class="meta-info border-box">
+                
+
+<div class="post-meta-info-container border-box post">
+  <div class="post-meta-info border-box">
+    
+
+    
+      <span class="meta-info-item post-create-date">
+        <i class="icon fa-solid fa-calendar-plus"></i>&nbsp;
+        <span class="datetime">2024-11-09</span>
+      </span>
+
+      
+        <span class="meta-info-item post-update-date">
+          <i class="icon fa-solid fa-file-pen"></i>&nbsp;
+          <span class="datetime" data-updated="Thu Dec 10 2026 01:18:47 GMT+0800">2026-12-10</span>
+        </span>
+      
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7/">工程与工具</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+</div>
+
+              </div>
+            </div>
+          </div>
+        
+
+        <div class="post-content keep-markdown-body ">
+          
+
+          
+            <h3 id="一、进程、线程、协程与-GIL">一、进程、线程、协程与 GIL</h3>
+<h4 id="1-1-基本概念">1.1 基本概念</h4>
+<ul>
+<li><strong>并发 vs 并行</strong>：<strong>并发</strong>是同一时间段内多个任务交替推进（单核也能实现）；<strong>并行</strong>是同一时刻多个任务在多核上真正同时执行。</li>
+<li><strong>同步/异步 vs 阻塞/非阻塞</strong>：核心看<strong>等待结果期间，当前执行流能不能切换去干别的活</strong>。阻塞会让当前线程挂起干等；异步配合非阻塞则把等待交给内核或后台，当前执行流继续推进其他任务。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>多进程（<code>multiprocessing</code>）</th>
+<th>多线程（<code>threading</code>）</th>
+<th>协程（<code>asyncio</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内存空间</td>
+<td>独立虚拟地址空间，数据隔离</td>
+<td>同一进程内<strong>共享内存</strong></td>
+<td>同一线程内共享内存</td>
+</tr>
+<tr>
+<td>调度方式</td>
+<td>OS 内核<strong>抢占式</strong>调度</td>
+<td>OS 内核<strong>抢占式</strong>调度</td>
+<td>用户态事件循环<strong>协作式</strong>调度</td>
+</tr>
+<tr>
+<td>创建与切换开销</td>
+<td>大（独立地址空间与解释器）</td>
+<td>中（内核态线程栈切换）</td>
+<td>极小（仅保存用户态上下文）</td>
+</tr>
+<tr>
+<td>多核并行能力</td>
+<td>能真正多核并行</td>
+<td>纯 Python 受 GIL 限制；底层扩展可多核</td>
+<td>单线程执行，不利用多核</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>纯 Python CPU 密集计算、故障隔离</td>
+<td>阻塞型 I/O、释放 GIL 的 C/C++/CUDA 扩展</td>
+<td>高并发网络 I/O（如 API Server）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1-2-GIL-的作用边界">1.2 GIL 的作用边界</h4>
+<p>常规 CPython 使用全局解释器锁（GIL），保证<strong>同一进程在同一时刻只有一个线程执行 Python 字节码</strong>（目的是简化解释器自身的引用计数等内存管理），因此多线程无法加速纯 Python 的 CPU 密集计算。</p>
+<p>理解 GIL 需要明确两条边界：</p>
+<ol>
+<li><strong>什么时候会释放 GIL</strong>：
+<ul>
+<li><strong>操作系统 I/O 等待</strong>（网络收发、磁盘读写）期间；</li>
+<li><strong>C/C++/CUDA 扩展执行</strong>期间（如 NumPy 矩阵运算、PyTorch 算子执行与 kernel launch）。此时其他线程可以拿到 GIL 继续跑，因此多线程处理 I/O 或底层算子调用依然有效。</li>
+</ul>
+</li>
+<li><strong>有 GIL ≠ 线程安全</strong>：GIL 只保护解释器内部状态，不保证业务操作的原子性。解释器随时可能在两条字节码之间切换线程，多线程读写共享数据依然需要同步。</li>
+</ol>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011537058.svg"  alt="CPython 多线程时间轴对比"></p>
+<h3 id="二、多线程：共享内存与同步">二、多线程：共享内存与同步</h3>
+<h4 id="2-1-竞态条件与底层锁">2.1 竞态条件与底层锁</h4>
+<p>同一进程内的线程共享内存对象，通信无需拷贝，但 OS 随时可能中断当前线程切换到另一线程。当多个线程对共享状态做「<strong>读 → 改 → 写</strong>」（例如先判断 <code>inventory &gt; 0</code>，再执行 <code>inventory -= 1</code>）时，不同线程的步骤一旦互相穿插，结果就会出错，即<strong>竞态条件（Race Condition）</strong>。这段必须整体执行、不可被穿插的代码称为<strong>临界区</strong>。</p>
+<ul>
+<li><strong>互斥锁（Lock）</strong>：保护临界区同一时刻只进一个线程，让其他线程只能看到修改前或修改后的完整状态。临界区应尽量短，不要在锁内做网络或磁盘 I/O。</li>
+<li><strong>死锁</strong>：多个线程互相持有对方正在等待的锁（如 A 持锁 1 等锁 2，B 持锁 2 等锁 1），导致永久卡死。常规解法是<strong>统一多把锁的获取顺序</strong>。</li>
+<li><strong>条件变量（Condition）</strong>：Lock 只控制“谁能进入临界区”，但若进入后发现业务条件尚未满足（例如队列为空），反复加锁轮询会造成忙等。Condition 允许线程<strong>释放锁并休眠</strong>；等其他线程修改状态并发出 <code>notify</code> 唤醒后，该线程再<strong>重新拿锁并用 <code>while</code> 再次检查条件</strong>（防止被其他线程抢先消费或虚假唤醒）。</li>
+</ul>
+<h4 id="2-2-高层抽象：Queue、Future-与线程池">2.2 高层抽象：Queue、Future 与线程池</h4>
+<p>实际工程通常不直接手写底层 Lock + Condition，而是用两个高层抽象屏蔽同步细节：</p>
+<ul>
+<li><strong><code>Queue</code>（线程安全队列）</strong>：内部封装了锁与条件等待，负责在生产者与消费者线程间安全交接数据。设置容量上限（有界队列）可在消费速度跟不上时阻塞生产者，形成<strong>背压（Backpressure）</strong>，防止内存无限积压。</li>
+<li><strong><code>Future</code>（异步结果句柄）</strong>：代表一个尚未完成的后台任务，内部维护 <code>PENDING → RUNNING → FINISHED(返回值或异常)</code> 的状态流转。调用方需要结果时在 Future 上等待休眠，后台线程抛出的异常也会通过 Future 跨线程传回调用方。</li>
+</ul>
+<p>**线程池（<code>ThreadPoolExecutor</code>）**本质上就是把它们组合起来，复用固定数量的 worker 线程，避免频繁创建和销毁线程：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">调用方提交任务 ──▶ 任务 Queue ──▶ 空闲 Worker 线程取走执行 ──▶ 结果/异常写入 Future ──▶ 唤醒等待方</span><br></pre></td></tr></table></figure>
+<h3 id="三、协程（asyncio）：单线程协作式并发">三、协程（asyncio）：单线程协作式并发</h3>
+<h4 id="3-1-事件循环与主动让权">3.1 事件循环与主动让权</h4>
+<p>多线程靠操作系统强制抢占切换；<code>asyncio</code> 通常只用<strong>一个线程</strong>，在内部运行<strong>事件循环（Event Loop）</strong>，靠任务遇到 I/O 等待时通过 <code>await</code> <strong>主动让出控制权</strong>：</p>
+<p><img   src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011541694.svg"  alt="asyncio 单线程事件循环时间轴"></p>
+<p>因为全程在单线程内运行，且只在显式的 <code>await</code> 点才可能切换，不仅上下文切换成本极低，而且两个 <code>await</code> 之间的普通同步代码不会被其他协程中途打断，省去了大量细粒度加锁。</p>
+<h4 id="3-2-两个使用边界">3.2 两个使用边界</h4>
+<ol>
+<li><strong>先注册为 <code>Task</code> 才会并发</strong>：如果直接顺序写两行 <code>await fetch(a)</code> 和 <code>await fetch(b)</code>，第一行挂起等待时第二行根本还没提交给事件循环，实际是<strong>串行</strong>。必须先把多个协程包装成 <code>Task</code> 放入事件循环的调度队列，它们才能同时进入等待状态。</li>
+<li><strong>不能阻塞事件循环线程</strong>：事件循环不会抢占正在执行的代码。一旦某个协程里跑了纯 Python 长计算或同步阻塞调用（如 <code>time.sleep</code>、同步请求），<strong>唯一的线程被占死，整个事件循环中的所有其他协程都会停摆</strong>。这类阻塞或重计算操作必须交给线程池或子进程。</li>
+</ol>
+<h3 id="四、多进程：多核并行与进程间通信（IPC）">四、多进程：多核并行与进程间通信（IPC）</h3>
+<p>每个进程拥有独立的虚拟地址空间和独立的 Python 解释器（各自有独立的 GIL），因此多进程能真正吃满多核 CPU，并提供进程级的崩溃隔离。代价是<strong>内存不共享</strong>，跨进程交换数据必须走显式 <strong>IPC</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>IPC 方式</th>
+<th>数据传输路径</th>
+<th>适用场景与代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>消息传递</strong>（Pipe / Queue / ZMQ Socket）</td>
+<td><code>Python 对象 → 序列化（如 pickle）→ 内核缓冲区拷贝 → 反序列化重建</code></td>
+<td>进程解耦好、无共享状态竞争，适合传<strong>控制消息、任务参数和小结果</strong>；传大对象时序列化和拷贝开销大</td>
+</tr>
+<tr>
+<td><strong>共享内存</strong>（<code>shared_memory</code>）</td>
+<td>多进程将同一块物理内存映射到各自虚拟地址空间，直接读写（零拷贝）</td>
+<td>适合传<strong>大型二进制数组或 CPU Tensor</strong>；但只解决“数据放哪”，仍需额外配合锁或信号量控制读写顺序</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<blockquote>
+<p><strong>附：以 LLM 推理服务（如 vLLM / SGLang）看三者的典型分工</strong></p>
+<ul>
+<li><strong>前端 API Server 用协程（<code>asyncio</code>）</strong>：大量流式请求绝大部分时间都在等待生成和网络收发，单线程事件循环即可低开销承载高并发连接。</li>
+<li><strong>API 层、调度器与 GPU Worker 之间用多进程 + IPC（ZMQ / 共享内存）</strong>：绕开单进程 GIL 争抢，避免请求收发、Tokenizer、调度循环与模型执行互相阻塞。</li>
+<li><strong>底层算子与通信（PyTorch / CUDA / NCCL）在 C++ 层释放 GIL</strong>：必要时可在单进程内配合<strong>多线程</strong>做异步预取或后台辅助任务。</li>
+</ul>
+</blockquote>
+
+          
+        </div>
+
+        
+
+        <div class="post-bottom-tags-and-share border-box">
+          <div>
+            
+              <ul class="post-tags-box border-box">
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/Work/">Work</a>
+                  </li>
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7/">工程与工具</a>
+                  </li>
+                
+              </ul>
+            
+          </div>
+          <div>
+            
+          </div>
+        </div>
+
+        
+
+        
+          <div class="post-nav border-box">
+            
+              <div class="prev-post">
+                <a class="prev"
+                  rel="prev"
+                  href="/2024/12/15/Work/%E5%86%85%E5%AD%98%E6%B1%A0%E8%AE%BE%E8%AE%A1/"
+                  title="内存池设计"
+                >
+                  <span class="left arrow-icon flex-center">
+                    <i class="fas fa-chevron-left"></i>
+                  </span>
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">内存池设计</span>
+                    <span class="post-nav-item">Prev posts</span>
+                  </span>
+                </a>
+              </div>
+            
+            
+              <div class="next-post">
+                <a class="next"
+                  rel="next"
+                  href="/2024/10/01/Work/AI%E4%BD%BF%E7%94%A8/"
+                  title="AI使用"
+                >
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">AI使用</span>
+                    <span class="post-nav-item">Next posts</span>
+                  </span>
+                  <span class="right arrow-icon flex-center">
+                    <i class="fas fa-chevron-right"></i>
+                  </span>
+                </a>
+              </div>
+            
+          </div>
+        
+
+        
+          
+
+
+
+
+
+
+        
+      </div>
+    </div>
+
+    
+      <div class="pc-post-toc right-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E8%BF%9B%E7%A8%8B%E3%80%81%E7%BA%BF%E7%A8%8B%E3%80%81%E5%8D%8F%E7%A8%8B%E4%B8%8E-GIL"><span class="nav-text">一、进程、线程、协程与 GIL</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-1-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="nav-text">1.1 基本概念</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-2-GIL-%E7%9A%84%E4%BD%9C%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">1.2 GIL 的作用边界</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%A4%9A%E7%BA%BF%E7%A8%8B%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E4%B8%8E%E5%90%8C%E6%AD%A5"><span class="nav-text">二、多线程：共享内存与同步</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#2-1-%E7%AB%9E%E6%80%81%E6%9D%A1%E4%BB%B6%E4%B8%8E%E5%BA%95%E5%B1%82%E9%94%81"><span class="nav-text">2.1 竞态条件与底层锁</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-2-%E9%AB%98%E5%B1%82%E6%8A%BD%E8%B1%A1%EF%BC%9AQueue%E3%80%81Future-%E4%B8%8E%E7%BA%BF%E7%A8%8B%E6%B1%A0"><span class="nav-text">2.2 高层抽象：Queue、Future 与线程池</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%8D%8F%E7%A8%8B%EF%BC%88asyncio%EF%BC%89%EF%BC%9A%E5%8D%95%E7%BA%BF%E7%A8%8B%E5%8D%8F%E4%BD%9C%E5%BC%8F%E5%B9%B6%E5%8F%91"><span class="nav-text">三、协程（asyncio）：单线程协作式并发</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF%E4%B8%8E%E4%B8%BB%E5%8A%A8%E8%AE%A9%E6%9D%83"><span class="nav-text">3.1 事件循环与主动让权</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-2-%E4%B8%A4%E4%B8%AA%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">3.2 两个使用边界</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%A4%9A%E8%BF%9B%E7%A8%8B%EF%BC%9A%E5%A4%9A%E6%A0%B8%E5%B9%B6%E8%A1%8C%E4%B8%8E%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1%EF%BC%88IPC%EF%BC%89"><span class="nav-text">四、多进程：多核并行与进程间通信（IPC）</span></a></li></ol>
+  </div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+        
+      </div>
+    </div>
+
+    <div class="page-main-content-bottom border-box">
+      
+<footer class="footer border-box">
+  <div class="copyright-info info-item">
+  &copy;&nbsp;<span>2022</span>&nbsp;-&nbsp;2026
+  
+      &nbsp;<i class="fas fa-heart icon-animate"></i>&nbsp;&nbsp;<a href="/">eric</a>
+    
+  </div>
+
+  <div class="theme-info info-item">
+    Powered by&nbsp;<a target="_blank" href="https://hexo.io">Hexo</a>&nbsp;&&nbsp;Theme&nbsp;<a class="keep-version" target="_blank" href="https://github.com/XPoet/hexo-theme-keep">Keep</a>
+  </div>
+
+  
+
+  
+
+  
+</footer>
+
+    </div>
+  </div>
+
+  <!-- post tools -->
+  
+    <div class="post-tools right-toc">
+      <div class="post-tools-container border-box">
+  <ul class="post-tools-list border-box">
+    <!-- PC encrypt again -->
+    
+
+    <!-- PC TOC show toggle -->
+    
+      <li class="tools-item flex-center toggle-show-toc">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    <!-- PC go comment -->
+    
+
+    <!-- PC full screen -->
+    <li class="tools-item flex-center full-screen">
+      <i class="fa-solid fa-expand"></i>
+    </li>
+  </ul>
+</div>
+
+    </div>
+  
+
+  <!-- side tools -->
+  <div class="side-tools">
+    <div class="side-tools-container border-box ">
+  <ul class="side-tools-list side-tools-show-handle border-box">
+    <li class="tools-item tool-font-adjust-plus flex-center">
+      <i class="fas fa-search-plus"></i>
+    </li>
+
+    <li class="tools-item tool-font-adjust-minus flex-center">
+      <i class="fas fa-search-minus"></i>
+    </li>
+
+    <!-- toggle chinese -->
+    
+
+    <!-- toggle mode -->
+    
+      <li class="tools-item tool-toggle-theme-mode flex-center">
+        <i class="fas fa-moon"></i>
+      </li>
+    
+
+    <!-- rss -->
+    
+
+    <!-- to bottom -->
+    <li class="tools-item tool-scroll-to-bottom flex-center">
+      <i class="fas fa-arrow-down"></i>
+    </li>
+  </ul>
+
+  <ul class="exposed-tools-list border-box">
+    
+      <li class="tools-item toggle-show-toc-tablet flex-center">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    
+
+    <li class="tools-item tool-toggle-show flex-center">
+      <i class="fas fa-cog fa-spin"></i>
+    </li>
+
+    <li class="tools-item tool-scroll-to-top flex-center show-arrow">
+      <i class="arrow fas fa-arrow-up"></i>
+      <span class="percent"></span>
+    </li>
+  </ul>
+</div>
+
+  </div>
+
+  <!-- image mask -->
+  <div class="zoom-in-image-mask">
+  <img class="zoom-in-image">
+</div>
+
+
+  <!-- local search -->
+  
+    <div class="search-pop-overlay">
+  <div class="popup search-popup">
+    <div class="search-header">
+      <span class="search-input-field-pre">
+      <i class="fas fa-keyboard"></i>
+      </span>
+      <div class="search-input-container">
+        <input autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="Search..."
+            spellcheck="false"
+            type="search"
+            class="search-input"
+        >
+      </div>
+      <span class="close-popup-btn">
+        <i class="fas fa-times"></i>
+      </span>
+    </div>
+    <div id="search-result">
+      <div id="no-result">
+        <i class="fas fa-spinner fa-pulse fa-5x fa-fw"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+  <!-- tablet toc -->
+  
+    <div class="tablet-post-toc-mask">
+      <div class="tablet-post-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E8%BF%9B%E7%A8%8B%E3%80%81%E7%BA%BF%E7%A8%8B%E3%80%81%E5%8D%8F%E7%A8%8B%E4%B8%8E-GIL"><span class="nav-text">一、进程、线程、协程与 GIL</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-1-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="nav-text">1.1 基本概念</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-2-GIL-%E7%9A%84%E4%BD%9C%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">1.2 GIL 的作用边界</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%A4%9A%E7%BA%BF%E7%A8%8B%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E4%B8%8E%E5%90%8C%E6%AD%A5"><span class="nav-text">二、多线程：共享内存与同步</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#2-1-%E7%AB%9E%E6%80%81%E6%9D%A1%E4%BB%B6%E4%B8%8E%E5%BA%95%E5%B1%82%E9%94%81"><span class="nav-text">2.1 竞态条件与底层锁</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-2-%E9%AB%98%E5%B1%82%E6%8A%BD%E8%B1%A1%EF%BC%9AQueue%E3%80%81Future-%E4%B8%8E%E7%BA%BF%E7%A8%8B%E6%B1%A0"><span class="nav-text">2.2 高层抽象：Queue、Future 与线程池</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%8D%8F%E7%A8%8B%EF%BC%88asyncio%EF%BC%89%EF%BC%9A%E5%8D%95%E7%BA%BF%E7%A8%8B%E5%8D%8F%E4%BD%9C%E5%BC%8F%E5%B9%B6%E5%8F%91"><span class="nav-text">三、协程（asyncio）：单线程协作式并发</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF%E4%B8%8E%E4%B8%BB%E5%8A%A8%E8%AE%A9%E6%9D%83"><span class="nav-text">3.1 事件循环与主动让权</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-2-%E4%B8%A4%E4%B8%AA%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">3.2 两个使用边界</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%A4%9A%E8%BF%9B%E7%A8%8B%EF%BC%9A%E5%A4%9A%E6%A0%B8%E5%B9%B6%E8%A1%8C%E4%B8%8E%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1%EF%BC%88IPC%EF%BC%89"><span class="nav-text">四、多进程：多核并行与进程间通信（IPC）</span></a></li></ol>
+  </div>
+</div>
+
+      </div>
+    </div>
+  
+</main>
+
+
+
+
+
+<!-- common js -->
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/header-shrink.js"></script>
+
+<script src="/js/back2top.js"></script>
+
+<script src="/js/toggle-theme.js"></script>
+
+<script src="/js/code-block.js"></script>
+
+<script src="/js/main.js"></script>
+
+<script src="/js/libs/anime.min.js"></script>
+
+
+<!-- local search -->
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+<!-- lazyload -->
+
+
+<div class="">
+  <!-- home page -->
+  
+
+  <!-- post page -->
+  
+    <!-- post-helper -->
+    
+<script src="/js/post/post-helper.js"></script>
+
+
+    <!-- toc -->
+    
+      
+<script src="/js/post/toc.js"></script>
+
+    
+
+    <!-- copyright-info -->
+    
+
+    <!-- share -->
+    
+  
+
+  <!-- categories page -->
+  
+
+  <!-- links page -->
+  
+
+  <!-- photos page -->
+  
+
+  <!-- tools page -->
+  
+</div>
+
+<!-- mermaid -->
+
+  
+<script src="//cdn.jsdelivr.net/npm/mermaid@10.5.0/dist/mermaid.min.js"></script>
+
+
+
+
+
+
+<!-- pjax -->
+
+
+
+  
+    
+      
+<script class="custom-inject-js" src="/js/home-excerpts.js" data-pjax></script>
+
+    
+  
+
+</body>
+</html>

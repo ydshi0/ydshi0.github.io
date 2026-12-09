@@ -238,67 +238,7 @@
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/12/09/Work/Triton%20%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%AE%97%E5%AD%90%E5%AE%9E%E7%8E%B0/">
-                Triton 基础与算子实现
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              Triton 基础与算子实现
-一、核心概念
-Triton 是用 Python 语法编写 GPU kernel 的语言和编译器。CUDA kernel 通常显式描述单个线程的工作。Triton kernel 则描述一个 program 如何处理一块数据...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Triton/">Triton</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/12/09/Work/Triton%20%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%AE%97%E5%AD%90%E5%AE%9E%E7%8E%B0/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">
+              <a href="/2026/12/08/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">
                 视频生成推理 Infra 技术调研
               </a>
             </h3>
@@ -343,7 +283,66 @@ Triton 是用 Python 语法编写 GPU kernel 的语言和编译器。CUDA kernel
   </div>
 
   
-    <a class="home-read-more" href="/2026/12/06/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2026/12/08/Work/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%8E%A8%E7%90%86%20Infra%20%E6%8A%80%E6%9C%AF%E8%B0%83%E7%A0%94/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2026/10/27/Work/KVCache%E5%A4%9A%E7%BA%A7%E5%AD%98%E5%82%A8/">
+                KVCache多级存储
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              
+SGLang HiCache 把 GPU、Host 和外部存储组织成三级 Prefix Cache，核心是让 prefix 匹配、异步预取、跨层搬运、TP 一致性和回写策略共同工作，在不阻塞推理的前提下降低 TTFT 与 Prefill GPU 成...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/10/27/Work/KVCache%E5%A4%9A%E7%BA%A7%E5%AD%98%E5%82%A8/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -419,325 +418,7 @@ Anthropi...
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/10/09/Work/done/Fused_MoE%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/">
-                Fused MoE 与变长处理
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              本文记录 MoE 推理中的 Grouped GEMM、token 重排，以及它与 FlashAttention（FA）变长处理的共同思路：将不等长数据拼接起来，用 offset 标记边界，再分别调度计算。
-一、Fused MoE
-一个完整的 MoE ...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/10/09/Work/done/Fused_MoE%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/09/16/Work/AI%E4%BD%BF%E7%94%A8/">
-                AI使用
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              1. 开发流程
-核心原则是规格驱动开发（Spec-Driven Development）：先用文档定清需求与验收标准，再按方案实现与验证，保证需求、代码和结果始终一致。复杂任务按以下四步推进，简单改动可合并执行。
-流程总览：定规格 (Spec) → ...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7/">工程与工具</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/09/16/Work/AI%E4%BD%BF%E7%94%A8/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/29/Work/kv_cache%E5%A4%9A%E7%BA%A7%E5%AD%98%E5%82%A8/">
-                KVCache多级存储
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              
-SGLang HiCache 把 GPU、Host 和外部存储组织成三级 Prefix Cache，核心是让 prefix 匹配、异步预取、跨层搬运、TP 一致性和回写策略共同工作，在不阻塞推理的前提下降低 TTFT 与 Prefill GPU 成...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/29/Work/kv_cache%E5%A4%9A%E7%BA%A7%E5%AD%98%E5%82%A8/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/21/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86-DSpark/">
-                投机推理-DSpark
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              一、从 EAGLE-3 到并行 Draft
-投机解码一轮的平均单 token 延迟可以写成：
-
-    
-      
-      #mjx-c07d59e{
-        display:contents;
-        mjx-assisti...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">投机推理</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/21/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86-DSpark/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/18/Work/Python_%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/">
-                Python 并发编程
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              核心组件
-Python 主要通过协程、线程和进程实现并发。选择方案时，先判断任务主要在等待 I/O，还是消耗 CPU。
-
-
-
-场景
-常用方案
-
-
-
-
-网络、RPC、文件等 I/O
-asyncio、线程池
-
-
-会释放 GIL 的 C/C++ 扩展
-线程...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7/">工程与工具</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/18/Work/Python_%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/10/Work/PD%E5%88%86%E7%A6%BB_KV%E4%BC%A0%E8%BE%93/">
+              <a href="/2026/09/12/Work/PD%20%E5%88%86%E7%A6%BB%E7%9A%84%20KV%20%E4%BC%A0%E8%BE%93/">
                 PD 分离的 KV 传输
               </a>
             </h3>
@@ -785,7 +466,7 @@ asyncio、线程池
   </div>
 
   
-    <a class="home-read-more" href="/2026/07/10/Work/PD%E5%88%86%E7%A6%BB_KV%E4%BC%A0%E8%BE%93/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2026/09/12/Work/PD%20%E5%88%86%E7%A6%BB%E7%9A%84%20KV%20%E4%BC%A0%E8%BE%93/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -800,7 +481,139 @@ asyncio、线程池
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/07/09/Work/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">
+              <a href="/2026/07/26/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86-DSpark/">
+                投机推理-DSpark
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              一、从 EAGLE-3 到并行 Draft
+投机解码一轮的平均单 token 延迟可以写成：
+
+    
+      
+      #mjx-fd9db84{
+        display:contents;
+        mjx-assisti...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">投机推理</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/07/26/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86-DSpark/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2026/06/18/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">
+                投机推理
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              投机推理（Speculative Decoding）
+
+一、投机推理是什么
+核心思路
+投机解码把生成拆成三步：
+
+Draft（起草）：用一个&quot;便宜&quot;的方式快速生成 
+    
+      
+      #mjx-6879ad28{...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">投机推理</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/06/18/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2026/05/06/Work/LLM%20%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6%E4%B8%8E%20vLLM%20%E5%AE%9E%E7%8E%B0/">
                 LLM 推理调度与 vLLM 实现
               </a>
             </h3>
@@ -844,7 +657,189 @@ asyncio、线程池
   </div>
 
   
-    <a class="home-read-more" href="/2026/07/09/Work/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2026/05/06/Work/LLM%20%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6%E4%B8%8E%20vLLM%20%E5%AE%9E%E7%8E%B0/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2026/03/22/Work/done/Fused%20MoE%20%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/">
+                Fused MoE 与变长处理
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              本文记录 MoE 推理中的 Grouped GEMM、token 重排，以及它与 FlashAttention（FA）变长处理的共同思路：将不等长数据拼接起来，用 offset 标记边界，再分别调度计算。
+一、Fused MoE
+一个完整的 MoE ...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/03/22/Work/done/Fused%20MoE%20%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2026/02/24/Work/done/Attention%20%E7%AE%97%E5%AD%90/">
+                Attention 算子
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              〇、概述
+本文梳理 Attention 推理优化：从 Online Softmax 的分块记账，到 FlashAttention、Flash-Decoding 与 FlashInfer，再到多卡 Ring Attention。Fused MoE 与变...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/02/24/Work/done/Attention%20%E7%AE%97%E5%AD%90/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2026/01/11/Work/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%8E%A8%E7%90%86/">
+                多模态推理
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              
+本文先介绍 Vision Transformer (ViT) 模型的结构，再到视觉-语言（VL）多模态模型，最后介绍 Qwen3-VL、开源推理框架层面的工程优化。
+
+1 ViT 模型
+1.1 概况
+Vision Transformer (ViT)...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%A4%9A%E6%A8%A1%E6%80%81/">多模态</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2026/01/11/Work/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%8E%A8%E7%90%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 

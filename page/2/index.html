@@ -238,20 +238,17 @@
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/07/08/Work/%E5%86%85%E5%AD%98%E6%B1%A0%E8%AE%BE%E8%AE%A1/">
-                内存池设计
+              <a href="/2025/11/29/Work/RDMA%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">
+                RDMA 学习笔记
               </a>
             </h3>
           
 
           <div class="home-post-content keep-markdown-body">
             
-              
-面试常考题
-
-整体结构
-预分配大块内存，切成固定大小页（如 64KB）。每个页只有两种状态：在 free_list 或在 LRU_list，互斥。
-12345┌──────────────────────────────────┐│  free_l...
+              〇、前置知识
+123ibv_devices       列出所有 RDMA 设备ibstatus          查看每个端口状态hostname -I       查看本地 IP
+ibstatus 里 link_layer 字段是判断环境的关键：...
             
           </div>
 
@@ -272,7 +269,7 @@
               <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
             
           
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E4%B8%8E%E9%80%9A%E4%BF%A1/">分布式与通信</a></li>
             
           
         </ul>
@@ -286,7 +283,7 @@
   </div>
 
   
-    <a class="home-read-more" href="/2026/07/08/Work/%E5%86%85%E5%AD%98%E6%B1%A0%E8%AE%BE%E8%AE%A1/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2025/11/29/Work/RDMA%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -301,191 +298,7 @@
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/07/06/Work/done/PagedAttention_RadixAttention/">
-                PagedAttention &amp; RadixAttention
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              一. 动机
-朴素实现把每条序列的 KV 存成一整块物理连续显存：
-
-必须按 max_length 预留：不知道要生成多长，只能按最大长度占满 。实际用不到的部分全浪费，内部碎片多。
-无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/06/Work/done/PagedAttention_RadixAttention/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/05/Work/cuda%E7%9F%A5%E8%AF%86/">
-                cuda知识
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              一. GPU 架构
-1.1 SM（Streaming Multiprocessor）
-GPU 的核心计算单元，一个 GPU 含有多个 SM。每个 SM 包含：
-
-共享内存（Shared Memory）：SM 内线程块可共享的高速内存
-寄存器（Regi...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/05/Work/cuda%E7%9F%A5%E8%AF%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/04/Work/done/Attention_%E7%AE%97%E5%AD%90/">
-                Attention 算子
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              〇、概述
-本文梳理 Attention 推理优化：从 Online Softmax 的分块记账，到 FlashAttention、Flash-Decoding 与 FlashInfer，再到多卡 Ring Attention。Fused MoE 与变...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/07/04/Work/done/Attention_%E7%AE%97%E5%AD%90/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/07/01/Work/done/EPLB/">
+              <a href="/2025/10/19/Work/done/EPLB/">
                 EPLB
               </a>
             </h3>
@@ -533,7 +346,7 @@ Expert Parallelism Load Balancer
   </div>
 
   
-    <a class="home-read-more" href="/2026/07/01/Work/done/EPLB/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2025/10/19/Work/done/EPLB/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -548,7 +361,316 @@ Expert Parallelism Load Balancer
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/06/30/Work/attention%E6%96%B9%E6%B3%95/">
+              <a href="/2025/09/10/Work/%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E%E5%90%AF%E5%8A%A8%E6%9C%9F%E4%BC%98%E5%8C%96/">
+                推理引擎启动期优化
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              CUDA Graph
+
+CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。
+CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">推理调度</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2025/09/10/Work/%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E%E5%90%AF%E5%8A%A8%E6%9C%9F%E4%BC%98%E5%8C%96/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2025/08/03/Work/Triton%20%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%AE%97%E5%AD%90%E5%AE%9E%E7%8E%B0/">
+                Triton 基础与算子实现
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              Triton 基础与算子实现
+一、核心概念
+Triton 是用 Python 语法编写 GPU kernel 的语言和编译器。CUDA kernel 通常显式描述单个线程的工作。Triton kernel 则描述一个 program 如何处理一块数据...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Triton/">Triton</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2025/08/03/Work/Triton%20%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%AE%97%E5%AD%90%E5%AE%9E%E7%8E%B0/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2025/06/22/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5/">
+                大模型并行策略
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              简介
+input 维度 （batch_size, sequence, hidden_size) （b, s, h)， 主要考虑推理
+数据并行
+Data Parallelism，DP 从 batch 维度进行切分。把数据分给不同 GPU，每张卡持有一份...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E4%B8%8E%E9%80%9A%E4%BF%A1/">分布式与通信</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2025/06/22/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2025/05/14/Work/done/PagedAttention%20&amp;%20RadixAttention/">
+                PagedAttention &amp; RadixAttention
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              一. 动机
+朴素实现把每条序列的 KV 存成一整块物理连续显存：
+
+必须按 max_length 预留：不知道要生成多长，只能按最大长度占满 。实际用不到的部分全浪费，内部碎片多。
+无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2025/05/14/Work/done/PagedAttention%20&%20RadixAttention/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2025/04/07/Life/%E7%BB%8F%E6%B5%8E%E5%AD%A6%E5%B8%B8%E8%AF%86/">
+                经济学常识
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              经济常识
+这几天美国加关税，搞得很热闹。
+关税
+提高进口商品的价格，使本土生产的同类产品在价格上更具竞争力，从而为国内制造业提供了一定的保护。
+降息（加息），借钱和存钱的利率都会降低（增加）
+降息
+
+刺激经济 ：企业贷款成本降低，更愿意投资扩产；消费...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Life/">Life</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%BB%8F%E6%B5%8E/">经济</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2025/04/07/Life/%E7%BB%8F%E6%B5%8E%E5%AD%A6%E5%B8%B8%E8%AF%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2025/04/06/Work/attention%E6%96%B9%E6%B3%95/">
                 attention方法
               </a>
             </h3>
@@ -597,7 +719,7 @@ KV Cache 显存：每生成一个 token，都要缓存历史所有 token 的 Key
   </div>
 
   
-    <a class="home-read-more" href="/2026/06/30/Work/attention%E6%96%B9%E6%B3%95/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2025/04/06/Work/attention%E6%96%B9%E6%B3%95/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -612,18 +734,20 @@ KV Cache 显存：每生成一个 token，都要缓存历史所有 token 的 Key
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/06/29/Work/done/%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5/">
-                大模型并行策略
+              <a href="/2025/02/26/Work/cuda%E7%9F%A5%E8%AF%86/">
+                cuda知识
               </a>
             </h3>
           
 
           <div class="home-post-content keep-markdown-body">
             
-              简介
-input 维度 （batch_size, sequence, hidden_size) （b, s, h)， 主要考虑推理
-数据并行
-Data Parallelism，DP 从 batch 维度进行切分。把数据分给不同 GPU，每张卡持有一份...
+              一. GPU 架构
+1.1 SM（Streaming Multiprocessor）
+GPU 的核心计算单元，一个 GPU 含有多个 SM。每个 SM 包含：
+
+共享内存（Shared Memory）：SM 内线程块可共享的高速内存
+寄存器（Regi...
             
           </div>
 
@@ -644,7 +768,7 @@ Data Parallelism，DP 从 batch 维度进行切分。把数据分给不同 GPU�
               <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
             
           
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E4%B8%8E%E9%80%9A%E4%BF%A1/">分布式与通信</a></li>
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
             
           
         </ul>
@@ -658,7 +782,7 @@ Data Parallelism，DP 从 batch 维度进行切分。把数据分给不同 GPU�
   </div>
 
   
-    <a class="home-read-more" href="/2026/06/29/Work/done/%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2025/02/26/Work/cuda%E7%9F%A5%E8%AF%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -673,17 +797,19 @@ Data Parallelism，DP 从 batch 维度进行切分。把数据分给不同 GPU�
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2026/06/26/Work/RDMA%E5%AD%A6%E4%B9%A0/">
-                RDMA 学习笔记
+              <a href="/2025/01/19/Work/GPU%20profile/">
+                GPU profile
               </a>
             </h3>
           
 
           <div class="home-post-content keep-markdown-body">
             
-              〇、前置知识
-123ibv_devices       列出所有 RDMA 设备ibstatus          查看每个端口状态hostname -I       查看本地 IP
-ibstatus 里 link_layer 字段是判断环境的关键：...
+              GPU profile 工具总结
+1. nvidia-smi
+GPU-Util含义
+20% = 过去采样周期内，大约 20% 的时间有 kernel 在 GPU 上执行
+哪怕 80 个 SM 只有 1 个在跑 kernel，那段时间也算&quot;在...
             
           </div>
 
@@ -704,7 +830,7 @@ ibstatus 里 link_layer 字段是判断环境的关键：...
               <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
             
           
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E4%B8%8E%E9%80%9A%E4%BF%A1/">分布式与通信</a></li>
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
             
           
         </ul>
@@ -718,131 +844,7 @@ ibstatus 里 link_layer 字段是判断环境的关键：...
   </div>
 
   
-    <a class="home-read-more" href="/2026/06/26/Work/RDMA%E5%AD%A6%E4%B9%A0/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/06/05/Work/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%8E%A8%E7%90%86/">
-                多模态推理
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              
-本文先介绍 Vision Transformer (ViT) 模型的结构，再到视觉-语言（VL）多模态模型，最后介绍 Qwen3-VL、开源推理框架层面的工程优化。
-
-1 ViT 模型
-1.1 概况
-Vision Transformer (ViT)...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%A4%9A%E6%A8%A1%E6%80%81/">多模态</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/06/05/Work/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%8E%A8%E7%90%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2026/05/08/Work/warmup%E6%8A%80%E6%9C%AF/">
-                推理引擎启动期优化
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              CUDA Graph
-
-CPU 每次向 GPU 提交 kernel 都要走一次 CUDA API 调用，有固定的调度延迟。
-CUDA Graph 在预热阶段把所有 kernel 启动、内存操作录制成一张静态图，之后每次 replay 只需一次 API...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">推理调度</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2026/05/08/Work/warmup%E6%8A%80%E6%9C%AF/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2025/01/19/Work/GPU%20profile/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  
+  
+  <meta name="description" content="Triton 基础与算子实现 一、核心概念 Triton 是用 Python 语法编写 GPU kernel 的语言和编译器。CUDA kernel 通常显式描述单个线程的工作。Triton kernel 则描述一个 program 如何处理一块数据，编译器负责把块级操作映射到 GPU 上。开发者可以控制分块和算子融合。 Program 与 grid 一个 program 是一次 kernel 实">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Triton 基础与算子实现">
+<meta property="og:url" content="https://ydshi0.github.io/2025/08/03/Work/Triton%20%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%AE%97%E5%AD%90%E5%AE%9E%E7%8E%B0/index.html">
+<meta property="og:site_name" content="introspection">
+<meta property="og:description" content="Triton 基础与算子实现 一、核心概念 Triton 是用 Python 语法编写 GPU kernel 的语言和编译器。CUDA kernel 通常显式描述单个线程的工作。Triton kernel 则描述一个 program 如何处理一块数据，编译器负责把块级操作映射到 GPU 上。开发者可以控制分块和算子融合。 Program 与 grid 一个 program 是一次 kernel 实">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2025-08-02T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T16:38:25.608Z">
+<meta property="article:author" content="eric">
+<meta property="article:tag" content="Triton">
+<meta property="article:tag" content="Work">
+<meta name="twitter:card" content="summary">
+  
+  <meta name="author" content="eric">
+  <link rel="canonical" href="https://ydshi0.github.io/2025/08/03/Work/Triton%20%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%AE%97%E5%AD%90%E5%AE%9E%E7%8E%B0/">
+  <title>Triton 基础与算子实现 | introspection</title>
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+  
+  
+<link rel="stylesheet" href="/font/css/fontawesome.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/regular.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/solid.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/brands.min.css">
+
+  
+    
+      
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+      
+    
+  
+  <script>
+    (function () {
+      let theme = localStorage.getItem('KEEP-THEME-STATUS');
+      let classname = "";
+      if (!theme || (JSON.parse(theme).isAutoTheme)){
+        classname = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? "dark-mode" : "light-mode";
+      }
+      else{
+        classname = JSON.parse(theme).isDark ? "dark-mode" : "light-mode";
+      }
+      document.documentElement.classList.add(classname);
+    })();
+  </script>
+  <script class="keep-theme-configurations">
+    const KEEP = window.KEEP || {}
+    KEEP.hexo_config = {"hostname":"ydshi0.github.io","root":"/","language":"en"}
+    KEEP.theme_config = {"base_info":{"title":"introspection","author":"eric","primary_color":"#0066cc","logo":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","favicon":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","avatar":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png"},"menu":{"home":"/","archives":"/archives","tags":"/tags","about":"/about"},"first_screen":{"enable":false,"background_img":"/images/bg.svg","background_img_dark":"/images/bg.svg","description":"Keep writing and Keep loving.","hitokoto":false},"social_contact":{"enable":false,"links":{"github":null}},"scroll":{"progress_bar":false,"percent":false,"hide_header":true},"home":{"announcement":null,"category":false,"tag":true,"post_datetime":null},"post":{"author_badge":{"enable":false,"level_badge":true,"custom_badge":["One","Two","Three"]},"word_count":{"word":false,"min2read":false},"datetime_format":"YYYY-MM-DD","copyright_info":false,"share":false,"reward":{"enable":false,"img_link":null,"text":null}},"code_block":{"tools":{"enable":true,"style":"default"},"highlight_theme":"default"},"toc":{"enable":true,"number":false,"expand_all":false,"init_open":false,"layout":"right"},"website_count":{"busuanzi_count":{"enable":false,"site_uv":false,"site_pv":false,"page_pv":false}},"local_search":{"enable":true,"preload":true},"comment":{"enable":false,"use":"valine","valine":{"appid":null,"appkey":null,"server_urls":null,"placeholder":null},"gitalk":{"github_id":null,"github_admins":null,"repository":null,"client_id":null,"client_secret":null,"proxy":null},"twikoo":{"env_id":null,"region":null,"version":"1.6.8"},"waline":{"server_url":null,"reaction":false,"version":2}},"rss":{"enable":false},"lazyload":{"enable":false},"cdn":{"enable":false,"provider":"jsdelivr","custom":{"enable":false,"url":null}},"pjax":{"enable":false},"footer":{"since":2022,"word_count":false,"record":{"enable":false,"list":[{"code":null,"link":null}]},"site_deploy":{"enable":false,"provider":"github","url":null}},"inject":{"enable":true,"css":["/css/custom.css"],"js":["/js/home-excerpts.js"]},"root":"","search_db_path":"keep-search.json","source_data":{},"version":"4.5.0"}
+    KEEP.language_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"}
+    KEEP.language_code_block = {"copy":"Copy code","copied":"Copied","fold":"Fold code block","folded":"Folded"}
+    KEEP.language_copy_copyright = {"copy":"Copy copyright info","copied":"Copied","title":"Original post title","author":"Original post author","link":"Original post link"}
+  </script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+<div class="progress-bar-container">
+  
+
+  
+</div>
+
+
+
+<main class="page-container border-box">
+  <!-- home first screen  -->
+  
+
+  <!-- page content -->
+  <div class="page-main-content border-box">
+    <div class="page-main-content-top">
+      
+<header class="header-wrapper">
+
+  <div class="border-box header-content">
+    <div class="left flex-start border-box">
+      
+        <a class="logo-image border-box" href="/">
+          <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+        </a>
+      
+      <a class="site-name border-box" href="/">
+        introspection
+      </a>
+    </div>
+
+    <div class="right border-box">
+      <div class="pc border-box">
+        <ul class="menu-list border-box">
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/">
+                
+                HOME
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/archives">
+                
+                ARCHIVES
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/tags">
+                
+                TAGS
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/about">
+                
+                ABOUT
+                
+              </a>
+              
+            </li>
+          
+          
+            <li class="menu-item search search-popup-trigger">
+              <i class="menu-text-color fas search fa-search"></i>
+            </li>
+          
+        </ul>
+      </div>
+      <div class="mobile border-box flex-start">
+        
+          <div class="icon-item search search-popup-trigger"><i class="fas fa-search"></i></div>
+        
+        <div class="icon-item menu-bar">
+          <div class="menu-bar-middle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-drawer">
+    <ul class="drawer-menu-list border-box">
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
+              
+              HOME
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
+              
+              ARCHIVES
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">
+              
+              TAGS
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
+              
+              ABOUT
+            </a>
+            
+          </label>
+          
+        </li>
+      
+    </ul>
+  </div>
+
+  <div class="window-mask"></div>
+
+</header>
+
+
+    </div>
+
+    <div class="page-main-content-middle border-box">
+
+      <div class="main-content border-box">
+        
+
+          
+<div class="fade-in-down-animation">
+  <div class="post-page-container border-box">
+    <div class="post-content-container border-box">
+      
+
+      <div class="post-content-bottom border-box">
+        
+          <div class="post-title">
+            Triton 基础与算子实现
+          </div>
+        
+
+        
+          <div class="post-header border-box">
+            
+              <div class="avatar-box border-box">
+                <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+              </div>
+            
+            <div class="info-box">
+              <div class="author border-box">
+                <span class="name">eric</span>
+                
+              </div>
+              <div class="meta-info border-box">
+                
+
+<div class="post-meta-info-container border-box post">
+  <div class="post-meta-info border-box">
+    
+
+    
+      <span class="meta-info-item post-create-date">
+        <i class="icon fa-solid fa-calendar-plus"></i>&nbsp;
+        <span class="datetime">2025-08-03</span>
+      </span>
+
+      
+        <span class="meta-info-item post-update-date">
+          <i class="icon fa-solid fa-file-pen"></i>&nbsp;
+          <span class="datetime" data-updated="Thu Dec 10 2026 00:38:25 GMT+0800">2026-12-10</span>
+        </span>
+      
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Triton/">Triton</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+</div>
+
+              </div>
+            </div>
+          </div>
+        
+
+        <div class="post-content keep-markdown-body ">
+          
+
+          
+            <h1>Triton 基础与算子实现</h1>
+<h2 id="一、核心概念">一、核心概念</h2>
+<p>Triton 是用 Python 语法编写 GPU kernel 的语言和编译器。CUDA kernel 通常显式描述单个线程的工作。Triton kernel 则描述一个 program 如何处理一块数据，编译器负责把块级操作映射到 GPU 上。开发者可以控制分块和算子融合。</p>
+<h3 id="Program-与-grid">Program 与 grid</h3>
+<p>一个 <strong>program</strong> 是一次 kernel 实例。<strong>Grid</strong> 指定各个轴上要启动多少个 program。例如，把一个 <code>[M, N]</code> 矩阵切成 <code>[BM, BN]</code> 的块：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">grid = (triton.cdiv(M, BM), triton.cdiv(N, BN))</span><br><span class="line">kernel[grid](...)</span><br></pre></td></tr></table></figure>
+<p><code>tl.program_id(axis)</code> 读取当前 program 在该轴上的编号，<code>tl.num_programs(axis)</code> 读取该轴上的 program 总数。这里 <code>triton.cdiv</code> 做向上取整除法，让最后一个不完整的块也有 program 负责。</p>
+<h3 id="索引、指针与边界">索引、指针与边界</h3>
+<p>把 PyTorch Tensor 传给 kernel，Triton 会将它转换为指向首元素的指针。用 <code>tl.arange</code> 生成块内偏移，和 program 的起始位置相加，就能得到一组全局地址。尾块用 <code>mask</code> 屏蔽越界位置。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">offs = tl.program_id(<span class="number">0</span>) * BLOCK_SIZE + tl.arange(<span class="number">0</span>, BLOCK_SIZE)</span><br><span class="line">ptrs = x_ptr + offs</span><br><span class="line">mask = offs &lt; N</span><br><span class="line">x = tl.load(ptrs, mask=mask, other=<span class="number">0.0</span>)</span><br><span class="line">tl.store(out_ptr + offs, x, mask=mask)</span><br></pre></td></tr></table></figure>
+<p>这里 <code>BLOCK_SIZE</code> 通过 <code>tl.constexpr</code> 标记为编译期常量。对 <code>tl.arange(0, BLOCK_SIZE)</code>，它应取 2 的幂。<code>tl.load</code> 在被屏蔽的位置返回 <code>other</code>，<code>tl.store</code> 跳过这些位置。</p>
+<h3 id="常用计算原语">常用计算原语</h3>
+<ul>
+<li><code>tl.arange</code>、<code>tl.zeros</code>、<code>tl.full</code> 构造数据块。</li>
+<li><code>tl.sum</code>、<code>tl.max</code> 沿指定轴归约。<code>tl.exp</code>、<code>tl.maximum</code>、<code>tl.where</code> 逐元素计算。</li>
+<li><code>tl.dot(a, b, acc)</code> 做块级矩阵乘加，计算 <code>a @ b + acc</code>。输入类型、块形状和 GPU 决定编译器选择的指令。</li>
+</ul>
+<h2 id="二、GEMM-实现">二、GEMM 实现</h2>
+<p>计算 <code>C = A @ B</code>，三个矩阵的形状分别是 <code>[M, K]</code>、<code>[K, N]</code> 和 <code>[M, N]</code>。这个示例使用同一块 CUDA GPU 上连续存储的 FP16 输入，并要求 <code>M</code>、<code>N</code>、<code>K</code> 都是 16 的正整数倍。每个 program 负责 <code>C</code> 的一个 <code>16 × 16</code> 输出块。</p>
+<h3 id="实现代码">实现代码</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> torch</span><br><span class="line"><span class="keyword">import</span> triton</span><br><span class="line"><span class="keyword">import</span> triton.language <span class="keyword">as</span> tl</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">@triton.jit</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">gemm_kernel</span>(<span class="params">a, b, c, N, K,</span></span><br><span class="line"><span class="params">                BM: tl.constexpr,</span></span><br><span class="line"><span class="params">                BN: tl.constexpr,</span></span><br><span class="line"><span class="params">                BK: tl.constexpr</span>):</span><br><span class="line">    pid_m = tl.program_id(<span class="number">0</span>)</span><br><span class="line">    pid_n = tl.program_id(<span class="number">1</span>)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 输出块在 C 中的行、列坐标。</span></span><br><span class="line">    m = pid_m * BM + tl.arange(<span class="number">0</span>, BM)  <span class="comment"># [BM]</span></span><br><span class="line">    n = pid_n * BN + tl.arange(<span class="number">0</span>, BN)  <span class="comment"># [BN]</span></span><br><span class="line">    k = tl.arange(<span class="number">0</span>, BK)               <span class="comment"># [BK]</span></span><br><span class="line"></span><br><span class="line">    acc = tl.zeros((BM, BN), tl.float32)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 沿 K 维加载配对的 A、B 子块，并累加到同一个输出块。</span></span><br><span class="line">    <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, K, BK):</span><br><span class="line">        a_tile = tl.load(a + m[:, <span class="literal">None</span>] * K + k[<span class="literal">None</span>, :])  <span class="comment"># A[m, k], [BM, BK]</span></span><br><span class="line">        b_tile = tl.load(b + k[:, <span class="literal">None</span>] * N + n[<span class="literal">None</span>, :])  <span class="comment"># B[k, n], [BK, BN]</span></span><br><span class="line"></span><br><span class="line">        acc = tl.dot(a_tile, b_tile, acc)</span><br><span class="line"></span><br><span class="line">        k += BK</span><br><span class="line"></span><br><span class="line">    tl.store(c + m[:, <span class="literal">None</span>] * N + n[<span class="literal">None</span>, :], acc.to(tl.float16))</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">gemm</span>(<span class="params">a: torch.Tensor, b: torch.Tensor</span>) -&gt; torch.Tensor:</span><br><span class="line">    M, K = a.shape</span><br><span class="line">    K_b, N = b.shape</span><br><span class="line"></span><br><span class="line">    <span class="keyword">assert</span> a.is_cuda <span class="keyword">and</span> a.device == b.device</span><br><span class="line">    <span class="keyword">assert</span> K == K_b</span><br><span class="line">    <span class="keyword">assert</span> a.dtype == torch.float16 <span class="keyword">and</span> b.dtype == torch.float16</span><br><span class="line">    <span class="keyword">assert</span> a.is_contiguous() <span class="keyword">and</span> b.is_contiguous()</span><br><span class="line">    BM = BN = BK = <span class="number">16</span></span><br><span class="line">    <span class="keyword">assert</span> M &gt; <span class="number">0</span> <span class="keyword">and</span> N &gt; <span class="number">0</span> <span class="keyword">and</span> K &gt; <span class="number">0</span></span><br><span class="line">    <span class="keyword">assert</span> M % BM == <span class="number">0</span> <span class="keyword">and</span> N % BN == <span class="number">0</span> <span class="keyword">and</span> K % BK == <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    c = torch.empty((M, N), device=a.device, dtype=torch.float16)</span><br><span class="line">    grid = (M // BM, N // BN)</span><br><span class="line"></span><br><span class="line">    gemm_kernel[grid](a, b, c, N, K, BM=BM, BN=BN, BK=BK)</span><br><span class="line">    <span class="keyword">return</span> c</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    torch.manual_seed(<span class="number">0</span>)</span><br><span class="line">    a = torch.randn((<span class="number">64</span>, <span class="number">64</span>), device=<span class="string">&quot;cuda&quot;</span>, dtype=torch.float16)</span><br><span class="line">    b = torch.randn((<span class="number">64</span>, <span class="number">64</span>), device=<span class="string">&quot;cuda&quot;</span>, dtype=torch.float16)</span><br><span class="line"></span><br><span class="line">    c_triton = gemm(a, b)</span><br><span class="line">    c_torch = a @ b</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;max error:&quot;</span>, (c_triton - c_torch).<span class="built_in">abs</span>().<span class="built_in">max</span>().item())</span><br><span class="line">    <span class="keyword">assert</span> torch.allclose(c_triton, c_torch, atol=<span class="number">1e-2</span>, rtol=<span class="number">1e-2</span>)</span><br></pre></td></tr></table></figure>
+<h3 id="一个-program-怎么计算">一个 program 怎么计算</h3>
+<p>以两个 <code>64 × 64</code> 矩阵为例，<code>grid = (4, 4)</code>，共启动 16 个 program。<code>(pid_m, pid_n) = (1, 2)</code> 的 program 负责 <code>C[16:32, 32:48]</code>。</p>
+<p>第一轮加载 <code>A[16:32, 0:16]</code> 和 <code>B[0:16, 32:48]</code>，之后让两块沿同一个 K 区间向前移动，每次推进 16 个元素，共累加 4 轮。代码里的 <code>row * 列数 + col</code> 是连续行主序矩阵的元素偏移。</p>
+<p><code>tl.dot</code> 是块级乘加的位置。在支持该 FP16 配置的 NVIDIA GPU 上，Triton 可以将它编译为 Tensor Core 指令。中间结果用 FP32 累加，以降低舍入误差，最后转成 FP16 写回。</p>
+<h3 id="扩展到一般输入">扩展到一般输入</h3>
+<ul>
+<li><strong>Mask</strong> 处理 M、N、K 的尾块。越界读取用 0 填充，越界写入跳过。</li>
+<li><strong>Stride</strong> 让地址计算支持转置或切片等非连续视图。</li>
+<li><strong>Autotune</strong> 为不同尺寸和 GPU 比较块大小、<code>num_warps</code> 和 <code>num_stages</code> 等配置。</li>
+</ul>
+<p><a class="link"   href="https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html" >Triton 官方矩阵乘教程<i class="fas fa-external-link-alt"></i></a></p>
+
+          
+        </div>
+
+        
+
+        <div class="post-bottom-tags-and-share border-box">
+          <div>
+            
+              <ul class="post-tags-box border-box">
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/Work/">Work</a>
+                  </li>
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/Triton/">Triton</a>
+                  </li>
+                
+              </ul>
+            
+          </div>
+          <div>
+            
+          </div>
+        </div>
+
+        
+
+        
+          <div class="post-nav border-box">
+            
+              <div class="prev-post">
+                <a class="prev"
+                  rel="prev"
+                  href="/2025/09/10/Work/%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E%E5%90%AF%E5%8A%A8%E6%9C%9F%E4%BC%98%E5%8C%96/"
+                  title="推理引擎启动期优化"
+                >
+                  <span class="left arrow-icon flex-center">
+                    <i class="fas fa-chevron-left"></i>
+                  </span>
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">推理引擎启动期优化</span>
+                    <span class="post-nav-item">Prev posts</span>
+                  </span>
+                </a>
+              </div>
+            
+            
+              <div class="next-post">
+                <a class="next"
+                  rel="next"
+                  href="/2025/06/22/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5/"
+                  title="大模型并行策略"
+                >
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">大模型并行策略</span>
+                    <span class="post-nav-item">Next posts</span>
+                  </span>
+                  <span class="right arrow-icon flex-center">
+                    <i class="fas fa-chevron-right"></i>
+                  </span>
+                </a>
+              </div>
+            
+          </div>
+        
+
+        
+          
+
+
+
+
+
+
+        
+      </div>
+    </div>
+
+    
+      <div class="pc-post-toc right-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">Triton 基础与算子实现</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-text">一、核心概念</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Program-%E4%B8%8E-grid"><span class="nav-text">Program 与 grid</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B4%A2%E5%BC%95%E3%80%81%E6%8C%87%E9%92%88%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="nav-text">索引、指针与边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E7%94%A8%E8%AE%A1%E7%AE%97%E5%8E%9F%E8%AF%AD"><span class="nav-text">常用计算原语</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81GEMM-%E5%AE%9E%E7%8E%B0"><span class="nav-text">二、GEMM 实现</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="nav-text">实现代码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA-program-%E6%80%8E%E4%B9%88%E8%AE%A1%E7%AE%97"><span class="nav-text">一个 program 怎么计算</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%A9%E5%B1%95%E5%88%B0%E4%B8%80%E8%88%AC%E8%BE%93%E5%85%A5"><span class="nav-text">扩展到一般输入</span></a></li></ol></li></ol></li></ol>
+  </div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+        
+      </div>
+    </div>
+
+    <div class="page-main-content-bottom border-box">
+      
+<footer class="footer border-box">
+  <div class="copyright-info info-item">
+  &copy;&nbsp;<span>2022</span>&nbsp;-&nbsp;2026
+  
+      &nbsp;<i class="fas fa-heart icon-animate"></i>&nbsp;&nbsp;<a href="/">eric</a>
+    
+  </div>
+
+  <div class="theme-info info-item">
+    Powered by&nbsp;<a target="_blank" href="https://hexo.io">Hexo</a>&nbsp;&&nbsp;Theme&nbsp;<a class="keep-version" target="_blank" href="https://github.com/XPoet/hexo-theme-keep">Keep</a>
+  </div>
+
+  
+
+  
+
+  
+</footer>
+
+    </div>
+  </div>
+
+  <!-- post tools -->
+  
+    <div class="post-tools right-toc">
+      <div class="post-tools-container border-box">
+  <ul class="post-tools-list border-box">
+    <!-- PC encrypt again -->
+    
+
+    <!-- PC TOC show toggle -->
+    
+      <li class="tools-item flex-center toggle-show-toc">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    <!-- PC go comment -->
+    
+
+    <!-- PC full screen -->
+    <li class="tools-item flex-center full-screen">
+      <i class="fa-solid fa-expand"></i>
+    </li>
+  </ul>
+</div>
+
+    </div>
+  
+
+  <!-- side tools -->
+  <div class="side-tools">
+    <div class="side-tools-container border-box ">
+  <ul class="side-tools-list side-tools-show-handle border-box">
+    <li class="tools-item tool-font-adjust-plus flex-center">
+      <i class="fas fa-search-plus"></i>
+    </li>
+
+    <li class="tools-item tool-font-adjust-minus flex-center">
+      <i class="fas fa-search-minus"></i>
+    </li>
+
+    <!-- toggle chinese -->
+    
+
+    <!-- toggle mode -->
+    
+      <li class="tools-item tool-toggle-theme-mode flex-center">
+        <i class="fas fa-moon"></i>
+      </li>
+    
+
+    <!-- rss -->
+    
+
+    <!-- to bottom -->
+    <li class="tools-item tool-scroll-to-bottom flex-center">
+      <i class="fas fa-arrow-down"></i>
+    </li>
+  </ul>
+
+  <ul class="exposed-tools-list border-box">
+    
+      <li class="tools-item toggle-show-toc-tablet flex-center">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    
+
+    <li class="tools-item tool-toggle-show flex-center">
+      <i class="fas fa-cog fa-spin"></i>
+    </li>
+
+    <li class="tools-item tool-scroll-to-top flex-center show-arrow">
+      <i class="arrow fas fa-arrow-up"></i>
+      <span class="percent"></span>
+    </li>
+  </ul>
+</div>
+
+  </div>
+
+  <!-- image mask -->
+  <div class="zoom-in-image-mask">
+  <img class="zoom-in-image">
+</div>
+
+
+  <!-- local search -->
+  
+    <div class="search-pop-overlay">
+  <div class="popup search-popup">
+    <div class="search-header">
+      <span class="search-input-field-pre">
+      <i class="fas fa-keyboard"></i>
+      </span>
+      <div class="search-input-container">
+        <input autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="Search..."
+            spellcheck="false"
+            type="search"
+            class="search-input"
+        >
+      </div>
+      <span class="close-popup-btn">
+        <i class="fas fa-times"></i>
+      </span>
+    </div>
+    <div id="search-result">
+      <div id="no-result">
+        <i class="fas fa-spinner fa-pulse fa-5x fa-fw"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+  <!-- tablet toc -->
+  
+    <div class="tablet-post-toc-mask">
+      <div class="tablet-post-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">Triton 基础与算子实现</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-text">一、核心概念</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Program-%E4%B8%8E-grid"><span class="nav-text">Program 与 grid</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B4%A2%E5%BC%95%E3%80%81%E6%8C%87%E9%92%88%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="nav-text">索引、指针与边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E7%94%A8%E8%AE%A1%E7%AE%97%E5%8E%9F%E8%AF%AD"><span class="nav-text">常用计算原语</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81GEMM-%E5%AE%9E%E7%8E%B0"><span class="nav-text">二、GEMM 实现</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="nav-text">实现代码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA-program-%E6%80%8E%E4%B9%88%E8%AE%A1%E7%AE%97"><span class="nav-text">一个 program 怎么计算</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%A9%E5%B1%95%E5%88%B0%E4%B8%80%E8%88%AC%E8%BE%93%E5%85%A5"><span class="nav-text">扩展到一般输入</span></a></li></ol></li></ol></li></ol>
+  </div>
+</div>
+
+      </div>
+    </div>
+  
+</main>
+
+
+
+
+
+<!-- common js -->
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/header-shrink.js"></script>
+
+<script src="/js/back2top.js"></script>
+
+<script src="/js/toggle-theme.js"></script>
+
+<script src="/js/code-block.js"></script>
+
+<script src="/js/main.js"></script>
+
+<script src="/js/libs/anime.min.js"></script>
+
+
+<!-- local search -->
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+<!-- lazyload -->
+
+
+<div class="">
+  <!-- home page -->
+  
+
+  <!-- post page -->
+  
+    <!-- post-helper -->
+    
+<script src="/js/post/post-helper.js"></script>
+
+
+    <!-- toc -->
+    
+      
+<script src="/js/post/toc.js"></script>
+
+    
+
+    <!-- copyright-info -->
+    
+
+    <!-- share -->
+    
+  
+
+  <!-- categories page -->
+  
+
+  <!-- links page -->
+  
+
+  <!-- photos page -->
+  
+
+  <!-- tools page -->
+  
+</div>
+
+<!-- mermaid -->
+
+  
+<script src="//cdn.jsdelivr.net/npm/mermaid@10.5.0/dist/mermaid.min.js"></script>
+
+
+
+
+
+
+<!-- pjax -->
+
+
+
+  
+    
+      
+<script class="custom-inject-js" src="/js/home-excerpts.js" data-pjax></script>
+
+    
+  
+
+</body>
+</html>

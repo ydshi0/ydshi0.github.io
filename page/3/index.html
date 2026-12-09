@@ -238,25 +238,20 @@
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2025/09/23/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">
-                投机推理
+              <a href="/2024/12/15/Work/%E5%86%85%E5%AD%98%E6%B1%A0%E8%AE%BE%E8%AE%A1/">
+                内存池设计
               </a>
             </h3>
           
 
           <div class="home-post-content keep-markdown-body">
             
-              投机推理（Speculative Decoding）
+              
+面试常考题
 
-一、投机推理是什么
-核心思路
-投机解码把生成拆成三步：
-
-Draft（起草）：用一个&quot;便宜&quot;的方式快速生成 
-    
-      
-      #mjx-4bdd573{
-...
+整体结构
+预分配大块内存，切成固定大小页（如 64KB）。每个页只有两种状态：在 free_list 或在 LRU_list，互斥。
+12345┌──────────────────────────────────┐│  free_l...
             
           </div>
 
@@ -277,7 +272,7 @@ Draft（起草）：用一个&quot;便宜&quot;的方式快速生成
               <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
             
           
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">投机推理</a></li>
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/KV-Cache/">KV Cache</a></li>
             
           
         </ul>
@@ -291,7 +286,7 @@ Draft（起草）：用一个&quot;便宜&quot;的方式快速生成
   </div>
 
   
-    <a class="home-read-more" href="/2025/09/23/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2024/12/15/Work/%E5%86%85%E5%AD%98%E6%B1%A0%E8%AE%BE%E8%AE%A1/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -306,84 +301,19 @@ Draft（起草）：用一个&quot;便宜&quot;的方式快速生成
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2025/04/07/Life/%E7%BB%8F%E6%B5%8E%E5%AD%A6%E5%B8%B8%E8%AF%86/">
-                经济学常识
+              <a href="/2024/11/09/Work/Python%20%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/">
+                Python 并发编程
               </a>
             </h3>
           
 
           <div class="home-post-content keep-markdown-body">
             
-              经济常识
-这几天美国加关税，搞得很热闹。
-关税
-提高进口商品的价格，使本土生产的同类产品在价格上更具竞争力，从而为国内制造业提供了一定的保护。
-降息（加息），借钱和存钱的利率都会降低（增加）
-降息
+              一、进程、线程、协程与 GIL
+1.1 基本概念
 
-刺激经济 ：企业贷款成本降低，更愿意投资扩产；消费...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Life/">Life</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%BB%8F%E6%B5%8E/">经济</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2025/04/07/Life/%E7%BB%8F%E6%B5%8E%E5%AD%A6%E5%B8%B8%E8%AF%86/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2025/03/23/Work/GPU_profile/">
-                GPU profile
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              GPU profile 工具总结
-1. nvidia-smi
-GPU-Util含义
-20% = 过去采样周期内，大约 20% 的时间有 kernel 在 GPU 上执行
-哪怕 80 个 SM 只有 1 个在跑 kernel，那段时间也算&quot;在...
+并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。
+同步/异步 vs 阻塞/非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活...
             
           </div>
 
@@ -404,7 +334,7 @@ GPU-Util含义
               <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
             
           
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E7%AE%97%E5%AD%90%E4%B8%8ECUDA/">算子与CUDA</a></li>
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7/">工程与工具</a></li>
             
           
         </ul>
@@ -418,7 +348,67 @@ GPU-Util含义
   </div>
 
   
-    <a class="home-read-more" href="/2025/03/23/Work/GPU_profile/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2024/11/09/Work/Python%20%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2024/10/01/Work/AI%E4%BD%BF%E7%94%A8/">
+                AI使用
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              1. 开发流程
+核心原则是规格驱动开发（Spec-Driven Development）：先用文档定清需求与验收标准，再按方案实现与验证，保证需求、代码和结果始终一致。复杂任务按以下四步推进，简单改动可合并执行。
+流程总览：定规格 (Spec) → ...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7/">工程与工具</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2024/10/01/Work/AI%E4%BD%BF%E7%94%A8/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -493,7 +483,70 @@ GitHub 私有仓库使用 PAT 密钥方式。
           
           
             <h3 class="home-post-title border-box">
-              <a href="/2024/01/03/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/">
+              <a href="/2024/05/09/Life/%E8%8A%99%E8%8E%89%E8%8E%B2/">
+                芙莉莲
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              前言
+初中时看魔戒、霍比特人给我印象很深，很喜欢那种一行人冒险的故事（人类勇士，法师，矮人，精灵），自由的探险，路途风景又很好。芙莉莲风格类似，同时还有些心灵鸡汤，记录下感想。
+人是需要被肯定的
+我们都希望自己的一生是有所贡献，值得肯定的呀。
+
+所以...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Life/">Life</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2024/05/09/Life/%E8%8A%99%E8%8E%89%E8%8E%B2/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2024/01/03/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80/">
                 大模型训练基础
               </a>
             </h3>
@@ -509,8 +562,8 @@ GitHub 私有仓库使用 PAT 密钥方式。
 待优化参数: 
     
       
-      #mjx-06031b3{
-        displ...
+      #mjx-dba335a8{
+        disp...
             
           </div>
 
@@ -545,7 +598,74 @@ GitHub 私有仓库使用 PAT 密钥方式。
   </div>
 
   
-    <a class="home-read-more" href="/2024/01/03/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+    <a class="home-read-more" href="/2024/01/03/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
+  
+</div>
+
+        </div>
+      </li>
+    
+      <li class="home-post-item">
+
+        
+
+        <div class="home-post-item-bottom border-box">
+          
+          
+            <h3 class="home-post-title border-box">
+              <a href="/2024/01/01/Life/%E5%8D%9A%E5%AE%A2%E4%BD%BF%E7%94%A8/">
+                博客使用
+              </a>
+            </h3>
+          
+
+          <div class="home-post-content keep-markdown-body">
+            
+              前言
+hexo+keep主题，部署在github的静态网站。
+博客功能
+
+代码折叠，数学公式，简洁美观。
+
+入门手册
+重要文件是 _config.yml ，source文件夹。博客迁移复制这些就行，其他都可以生成。
+先cd blog，常用命令：
+12...
+            
+          </div>
+
+          
+
+<div class="post-meta-info-container border-box home">
+  <div class="post-meta-info border-box">
+    
+
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E5%85%B7/">工具</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+    <a class="home-read-more" href="/2024/01/01/Life/%E5%8D%9A%E5%AE%A2%E4%BD%BF%E7%94%A8/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
@@ -609,136 +729,6 @@ Embedding 维度是 [v, h]，v...
 
   
     <a class="home-read-more" href="/2023/11/01/Work/done/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2023/05/09/Life/%E8%8A%99%E8%8E%89%E8%8E%B2/">
-                芙莉莲
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              前言
-初中时看魔戒、霍比特人给我印象很深，很喜欢那种一行人冒险的故事（人类勇士，法师，矮人，精灵），自由的探险，路途风景又很好。芙莉莲风格类似，同时还有些心灵鸡汤，记录下感想。
-人是需要被肯定的
-我们都希望自己的一生是有所贡献，值得肯定的呀。
-
-所以...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Life/">Life</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2023/05/09/Life/%E8%8A%99%E8%8E%89%E8%8E%B2/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
-  
-</div>
-
-        </div>
-      </li>
-    
-      <li class="home-post-item">
-
-        
-
-        <div class="home-post-item-bottom border-box">
-          
-          
-            <h3 class="home-post-title border-box">
-              <a href="/2022/09/02/Work/done/%E5%8D%9A%E5%AE%A2%E4%BD%BF%E7%94%A8/">
-                博客使用
-              </a>
-            </h3>
-          
-
-          <div class="home-post-content keep-markdown-body">
-            
-              前言
-hexo+keep主题，部署在github的静态网站。
-博客功能
-
-代码折叠，数学公式，简洁美观。
-
-入门手册
-重要文件是 _config.yml ，source文件夹。博客迁移复制这些就行，其他都可以生成。
-先cd blog，常用命令：
-12...
-            
-          </div>
-
-          
-
-<div class="post-meta-info-container border-box home">
-  <div class="post-meta-info border-box">
-    
-
-    
-
-    
-
-    
-      <span class="post-tag meta-info-item border-box">
-        <ul class="post-tag-ul">
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
-            
-          
-              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E5%B7%A5%E5%85%B7/">工具</a></li>
-            
-          
-        </ul>
-      </span>
-    
-
-    
-    
-    
-    
-  </div>
-
-  
-    <a class="home-read-more" href="/2022/09/02/Work/done/%E5%8D%9A%E5%AE%A2%E4%BD%BF%E7%94%A8/">Read more&nbsp;<i class="icon fas fa-angle-right"></i></a>
   
 </div>
 
