@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  
+  
+  <meta name="description" content="本文前半部分梳理 LLM 推理调度的核心演进（Static Batch → Continuous Batching → Chunked Prefill），后半部分结合 vLLM V1 源码分析统一调度公式、异步调度与 Placeholder 机制。  一、推理的两个阶段 Prefill  并行处理整个 Prompt，计算所有输入 Token 的 KV Cache，并生成第 1 个输出 Token">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM 推理调度与 vLLM 实现">
+<meta property="og:url" content="https://ydshi0.github.io/2026/05/10/Work/LLM%20%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6%E4%B8%8E%20vLLM%20%E5%AE%9E%E7%8E%B0/index.html">
+<meta property="og:site_name" content="introspection">
+<meta property="og:description" content="本文前半部分梳理 LLM 推理调度的核心演进（Static Batch → Continuous Batching → Chunked Prefill），后半部分结合 vLLM V1 源码分析统一调度公式、异步调度与 Placeholder 机制。  一、推理的两个阶段 Prefill  并行处理整个 Prompt，计算所有输入 Token 的 KV Cache，并生成第 1 个输出 Token">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702165226720.png">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702180422646.png">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702165336421.png">
+<meta property="article:published_time" content="2026-05-09T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T04:57:55.034Z">
+<meta property="article:author" content="eric">
+<meta property="article:tag" content="Work">
+<meta property="article:tag" content="推理调度">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702165226720.png">
+  
+  <meta name="author" content="eric">
+  <link rel="canonical" href="https://ydshi0.github.io/2026/05/10/Work/LLM%20%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6%E4%B8%8E%20vLLM%20%E5%AE%9E%E7%8E%B0/">
+  <title>LLM 推理调度与 vLLM 实现 | introspection</title>
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+  
+  
+<link rel="stylesheet" href="/font/css/fontawesome.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/regular.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/solid.min.css">
+
+  
+<link rel="stylesheet" href="/font/css/brands.min.css">
+
+  
+    
+      
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+      
+    
+  
+  <script>
+    (function () {
+      let theme = localStorage.getItem('KEEP-THEME-STATUS');
+      let classname = "";
+      if (!theme || (JSON.parse(theme).isAutoTheme)){
+        classname = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? "dark-mode" : "light-mode";
+      }
+      else{
+        classname = JSON.parse(theme).isDark ? "dark-mode" : "light-mode";
+      }
+      document.documentElement.classList.add(classname);
+    })();
+  </script>
+  <script class="keep-theme-configurations">
+    const KEEP = window.KEEP || {}
+    KEEP.hexo_config = {"hostname":"ydshi0.github.io","root":"/","language":"en"}
+    KEEP.theme_config = {"base_info":{"title":"introspection","author":"eric","primary_color":"#0066cc","logo":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","favicon":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png","avatar":"https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png"},"menu":{"home":"/","archives":"/archives","tags":"/tags","about":"/about"},"first_screen":{"enable":false,"background_img":"/images/bg.svg","background_img_dark":"/images/bg.svg","description":"Keep writing and Keep loving.","hitokoto":false},"social_contact":{"enable":false,"links":{"github":null}},"scroll":{"progress_bar":false,"percent":false,"hide_header":true},"home":{"announcement":null,"category":false,"tag":true,"post_datetime":null},"post":{"author_badge":{"enable":false,"level_badge":true,"custom_badge":["One","Two","Three"]},"word_count":{"word":false,"min2read":false},"datetime_format":"YYYY-MM-DD","copyright_info":false,"share":false,"reward":{"enable":false,"img_link":null,"text":null}},"code_block":{"tools":{"enable":true,"style":"default"},"highlight_theme":"default"},"toc":{"enable":true,"number":false,"expand_all":false,"init_open":false,"layout":"right"},"website_count":{"busuanzi_count":{"enable":false,"site_uv":false,"site_pv":false,"page_pv":false}},"local_search":{"enable":true,"preload":true},"comment":{"enable":false,"use":"valine","valine":{"appid":null,"appkey":null,"server_urls":null,"placeholder":null},"gitalk":{"github_id":null,"github_admins":null,"repository":null,"client_id":null,"client_secret":null,"proxy":null},"twikoo":{"env_id":null,"region":null,"version":"1.6.8"},"waline":{"server_url":null,"reaction":false,"version":2}},"rss":{"enable":false},"lazyload":{"enable":false},"cdn":{"enable":false,"provider":"jsdelivr","custom":{"enable":false,"url":null}},"pjax":{"enable":false},"footer":{"since":2022,"word_count":false,"record":{"enable":false,"list":[{"code":null,"link":null}]},"site_deploy":{"enable":false,"provider":"github","url":null}},"inject":{"enable":true,"css":["/css/custom.css"],"js":["/js/home-excerpts.js"]},"root":"","search_db_path":"keep-search.json","source_data":{},"version":"4.5.0"}
+    KEEP.language_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"}
+    KEEP.language_code_block = {"copy":"Copy code","copied":"Copied","fold":"Fold code block","folded":"Folded"}
+    KEEP.language_copy_copyright = {"copy":"Copy copyright info","copied":"Copied","title":"Original post title","author":"Original post author","link":"Original post link"}
+  </script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+<div class="progress-bar-container">
+  
+
+  
+</div>
+
+
+
+<main class="page-container border-box">
+  <!-- home first screen  -->
+  
+
+  <!-- page content -->
+  <div class="page-main-content border-box">
+    <div class="page-main-content-top">
+      
+<header class="header-wrapper">
+
+  <div class="border-box header-content">
+    <div class="left flex-start border-box">
+      
+        <a class="logo-image border-box" href="/">
+          <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+        </a>
+      
+      <a class="site-name border-box" href="/">
+        introspection
+      </a>
+    </div>
+
+    <div class="right border-box">
+      <div class="pc border-box">
+        <ul class="menu-list border-box">
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/">
+                
+                HOME
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/archives">
+                
+                ARCHIVES
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/tags">
+                
+                TAGS
+                
+              </a>
+              
+            </li>
+          
+            
+            <li class="menu-item flex-start border-box">
+              <a class="menu-text-color border-box" href="/about">
+                
+                ABOUT
+                
+              </a>
+              
+            </li>
+          
+          
+            <li class="menu-item search search-popup-trigger">
+              <i class="menu-text-color fas search fa-search"></i>
+            </li>
+          
+        </ul>
+      </div>
+      <div class="mobile border-box flex-start">
+        
+          <div class="icon-item search search-popup-trigger"><i class="fas fa-search"></i></div>
+        
+        <div class="icon-item menu-bar">
+          <div class="menu-bar-middle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-drawer">
+    <ul class="drawer-menu-list border-box">
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
+              
+              HOME
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
+              
+              ARCHIVES
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">
+              
+              TAGS
+            </a>
+            
+          </label>
+          
+        </li>
+      
+        
+        <li class="drawer-menu-item border-box not-sub-menu">
+          <label class="drawer-menu-label border-box">
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
+              
+              ABOUT
+            </a>
+            
+          </label>
+          
+        </li>
+      
+    </ul>
+  </div>
+
+  <div class="window-mask"></div>
+
+</header>
+
+
+    </div>
+
+    <div class="page-main-content-middle border-box">
+
+      <div class="main-content border-box">
+        
+
+          
+<div class="fade-in-down-animation">
+  <div class="post-page-container border-box">
+    <div class="post-content-container border-box">
+      
+
+      <div class="post-content-bottom border-box">
+        
+          <div class="post-title">
+            LLM 推理调度与 vLLM 实现
+          </div>
+        
+
+        
+          <div class="post-header border-box">
+            
+              <div class="avatar-box border-box">
+                <img src="https://cdn.jsdelivr.net/gh/ydshi0/picture/20260610132734769.png">
+              </div>
+            
+            <div class="info-box">
+              <div class="author border-box">
+                <span class="name">eric</span>
+                
+              </div>
+              <div class="meta-info border-box">
+                
+
+<div class="post-meta-info-container border-box post">
+  <div class="post-meta-info border-box">
+    
+
+    
+      <span class="meta-info-item post-create-date">
+        <i class="icon fa-solid fa-calendar-plus"></i>&nbsp;
+        <span class="datetime">2026-05-10</span>
+      </span>
+
+      
+        <span class="meta-info-item post-update-date">
+          <i class="icon fa-solid fa-file-pen"></i>&nbsp;
+          <span class="datetime" data-updated="Thu Dec 10 2026 12:57:55 GMT+0800">2026-12-10</span>
+        </span>
+      
+    
+
+    
+
+    
+      <span class="post-tag meta-info-item border-box">
+        <ul class="post-tag-ul">
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/Work/">Work</a></li>
+            
+          
+              <li class="tag-item"><span class="tag-separator"><i class="icon fas fa-hashtag"></i></span><a href="/tags/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">推理调度</a></li>
+            
+          
+        </ul>
+      </span>
+    
+
+    
+    
+    
+    
+  </div>
+
+  
+</div>
+
+              </div>
+            </div>
+          </div>
+        
+
+        <div class="post-content keep-markdown-body ">
+          
+
+          
+            <blockquote>
+<p>本文前半部分梳理 LLM 推理调度的核心演进（Static Batch → Continuous Batching → Chunked Prefill），后半部分结合 vLLM V1 源码分析统一调度公式、异步调度与 Placeholder 机制。</p>
+</blockquote>
+<h3 id="一、推理的两个阶段">一、推理的两个阶段</h3>
+<p><strong>Prefill</strong></p>
+<ul>
+<li>并行处理整个 Prompt，计算所有输入 Token 的 KV Cache，并生成第 1 个输出 Token。</li>
+<li><strong>Compute-bound</strong>，计算量大，能够充分利用 GPU 算力。</li>
+</ul>
+<p><strong>Decode</strong></p>
+<ul>
+<li>基于 KV Cache 自回归生成 Token，每个 iteration 只能生成一个 Token。</li>
+<li><strong>Memory-bound</strong>，大量时间花在读取 KV Cache，GPU 算力难以打满，通常依靠 Batch 提高利用率。</li>
+</ul>
+<h3 id="二、调度的目标">二、调度的目标</h3>
+<p>推理调度（Scheduling）的目标，是决定每个 iteration GPU 应该执行哪些请求，在 <strong>TTFT（Time To First Token）</strong>、<strong>ITL（Inter-Token Latency）</strong> 和系统吞吐量（Throughput）之间取得平衡。</p>
+<ul>
+<li><strong>TTFT</strong>：从请求到达，到生成第一个 Token 的时间</li>
+<li><strong>ITL</strong>：相邻两个输出 Token 的时间间隔</li>
+<li><strong>Throughput</strong>：单位时间内系统生成的 Token 数</li>
+</ul>
+<h3 id="三、调度策略">三、调度策略</h3>
+<h4 id="3-1-Static-Batch">3.1 Static Batch</h4>
+<p>早期推理引擎采用<strong>静态 Batch</strong>。</p>
+<p>先收集一批请求，再统一执行；只有当这一批全部完成后，GPU 才能处理下一批。</p>
+<p>因此，短请求必须等待长请求结束，GPU 经常因为等待而闲置，吞吐较低。</p>
+<img     src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702165226720.png"   alt="image-20260702160405153" style="zoom:50%;" >
+<h4 id="3-2-Continuous-Batching">3.2 Continuous Batching</h4>
+<p>Orca 提出了 <strong>Continuous Batching</strong>。它将调度粒度从整个请求降低到每个 iteration。</p>
+<p>Scheduler 可以重新决定下一轮 Batch 的组成。完成的请求立即退出，等待队列中的新请求也能立刻补入，无需等待整个 Batch 完成。</p>
+<img     src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702180422646.png"   alt="截屏2026-07-02 18.04.02" style="zoom:50%;" >
+<h4 id="3-3-新问题：Prefill-阻塞-Decode">3.3 新问题：Prefill 阻塞 Decode</h4>
+<p>为了降低新请求的 TTFT，调度器通常会优先执行 Prefill。</p>
+<p>例如，A、B 正在稳定 Decode（每步约 10 ms），此时来了两个 32K Prompt 的请求 C、D。如果立即执行它们的 Prefill，GPU 可能连续占用数百毫秒，导致 A、B 无法继续 Decode，ITL 明显升高。</p>
+<h4 id="3-4-Chunked-Prefill">3.4 Chunked Prefill</h4>
+<p>将一个长 Prompt 划分为多个固定大小的 Chunk（例如 2048 Token），每个 iteration 只处理一个 Chunk。</p>
+<p>两个 Chunk 之间，调度器可以插入其他请求的 Decode，使 Prefill 与 Decode 在同一个 Batch 中执行。</p>
+<p><strong>收益：</strong></p>
+<ul>
+<li>Decode 不再被长时间阻塞，ITL 更平滑。</li>
+<li>Compute-bound 与 Memory-bound 混合执行，提高 GPU 利用率。</li>
+</ul>
+<p><strong>代价：</strong></p>
+<ul>
+<li>长 Prompt 的 TTFT 会略有增加，因为需要分多次完成 Prefill。</li>
+</ul>
+<p>本质上，是牺牲少量单请求 TTFT，换取整体吞吐和在线请求更低的延迟。</p>
+<img     src="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260702165336421.png"   alt="image-20260702161157278" style="zoom:50%;" >
+<h3 id="四、Chunked-Attention-如何计算">四、Chunked Attention 如何计算</h3>
+<p>每一步只做两件事：</p>
+<ol>
+<li>对<strong>当前 chunk 的新 token</strong> 算 Q、K、V（Q 只用一次，K/V 追加进 cache）</li>
+<li>Attention 的 K/V 范围 = <strong>cache 里的历史 + 当前 chunk 新算的</strong>；chunk 内部仍是 causal mask，对历史 KV 全部可见</li>
+</ol>
+<p>用 mask 图看，整块 prefill 是个下三角，chunked prefill 只是把它<strong>按行切成横带</strong>，一步算一条：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">     被 attend 的 Key →</span><br><span class="line">     x x x  y y y  z z</span><br><span class="line">Q x [ ■ . .  . . .  . . ]   ← step1: 只算 x 这 3 行</span><br><span class="line">  x [ ■ ■ .  . . .  . . ]</span><br><span class="line">  x [ ■ ■ ■  . . .  . . ]</span><br><span class="line">  y [ ■ ■ ■  ■ . .  . . ]   ← step2: 只算 y 这 3 行，x 列读 cache</span><br><span class="line">  y [ ■ ■ ■  ■ ■ .  . . ]</span><br><span class="line">  y [ ■ ■ ■  ■ ■ ■  . . ]</span><br><span class="line">  z [ ■ ■ ■  ■ ■ ■  ■ . ]   ← step3: 只算 z 这 2 行，x/y 列读 cache</span><br><span class="line">  z [ ■ ■ ■  ■ ■ ■  ■ ■ ]        并 sample 出第 1 个输出 token</span><br></pre></td></tr></table></figure>
+<hr>
+<h3 id="五、vLLM-V1-调度器">五、vLLM V1 调度器</h3>
+<h4 id="5-1-FCFS-原则">5.1 FCFS 原则</h4>
+<p>每个 step 有一个 <code>token_budget</code>（= <code>max_num_batched_tokens</code>），调度器按 FCFS 顺序先扫 running 队列，再扫 waiting 队列，输出 <code>SchedulerOutput</code>，核心字段是 <code>num_scheduled_tokens: dict[req_id, int]</code>——每个请求本轮处理多少 token。</p>
+<p><strong>调度器决定&quot;谁算、算多少&quot;</strong></p>
+<p><code>SchedulerOutput</code> 作用：调度器把它传给 GPU worker，worker 根据 <code>num_scheduled_tokens</code> 为每个请求拼接对应长度的 <code>input_ids</code>，构建 attention mask 和 position ids，然后送入模型做 forward。</p>
+<p>Worker 维护一个 <code>token_ids_cpu[max_num_reqs, max_model_len]</code> 数组，每行存一个请求的完整序列 <code>[prompt | output | spec_tokens]</code>。每步从中最后取 <code>num_new_tokens</code> 切片作为 <code>input_ids</code>（之前的 token 已有 KV cache）。</p>
+<ul>
+<li><strong>prefill</strong>：一个 prompt chunk。</li>
+<li><strong>decode</strong>：上一步采样 token + N 个 spec tokens。</li>
+</ul>
+<p>所有请求的 <code>input_ids</code> 拼成扁平张量送入模型。</p>
+<h4 id="5-2-统一调度公式">5.2 统一调度公式</h4>
+<p>对 running 中的每个请求：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">num_new_tokens = request.num_tokens_with_spec + request.num_output_placeholders - request.num_computed_tokens</span><br><span class="line"></span><br><span class="line"><span class="comment"># 本轮需计算的 token 数  =  序列应有长度（含投机 token + 预留占位） - 已计算长度</span></span><br><span class="line"></span><br><span class="line">num_scheduled_tokens[req_id] = num_new_tokens</span><br></pre></td></tr></table></figure>
+<p>这一公式统一覆盖 chunked prefill、prefix caching、speculative decoding 三种场景。</p>
+<h4 id="5-3-long-prefill-token-threshold">5.3 long_prefill_token_threshold</h4>
+<ul>
+<li>
+<p><strong>默认 <code>long_prefill_token_threshold=0</code></strong>，不限制单次 prefill 长度</p>
+<p>running 中最多只有最后一个请求处于 partial prefill 状态，排在它前面的 decode 请求天然先被调度，<strong>等价于 decode 优先</strong>。</p>
+</li>
+<li>
+<p><strong><code>long_prefill_token_threshold &gt; 0</code></strong>，prefill 请求每步最多处理 threshold 个 token</p>
+<p>此时 running 队列中 prefill 可能排在 decode 前面，decode 优先不再严格成立。</p>
+</li>
+</ul>
+<h3 id="六、异步调度">六、异步调度</h3>
+<p><strong>为什么需要异步调度</strong></p>
+<p>GPU forward 一次通常耗时几十 ms，调度本身也需要 ms 级时间。同步模式下二者串行，GPU 每步都有空闲气泡。异步调度让「调度 step N+1」与「GPU 执行 step N」重叠，消除气泡。vLLM（<code>AsyncScheduler</code>）和 SGLang（<code>enable_overlap_schedule</code>）都实现了这一优化，是高吞吐推理的标配。</p>
+<p><strong>核心矛盾：调度时不知道执行结果</strong></p>
+<p>异步调度下调度器面临根本问题：<strong>准备 step N+1 时，step N 的输出尚未返回</strong>。</p>
+<p>重点：序列实际增长了多少 token → KV Cache block 可能不够。</p>
+<h3 id="七、Placeholder-机制">七、Placeholder 机制</h3>
+<p>vLLM 的解法：用 <code>num_output_placeholders</code> 记录「已调度出去、但结果尚未返回的 token 数」。</p>
+<h4 id="7-1-核心概念">7.1 核心概念</h4>
+<p>Placeholder 是一个计数器，<strong>定义</strong>上表示&quot;已调度但未拿到结果的 token 数&quot;；<strong>作用</strong>上让 block allocator 据此多占物理 block，等结果回来后释放或确认。</p>
+<p>统一调度公式：<code>num_new_tokens = num_tokens_with_spec + placeholder - num_computed_tokens</code></p>
+<p>placeholder 膨胀 <code>num_new_tokens</code> → <code>allocate_slots()</code> 看到更大序列长度 → 多分配 block。</p>
+<h4 id="7-2-四个关键字段">7.2 四个关键字段</h4>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>更新时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_tokens</code></td>
+<td><code>len(prompt + output_token_ids)</code>，已确认序列长度</td>
+<td>GPU 结果返回后追加 accepted tokens</td>
+</tr>
+<tr>
+<td><code>num_tokens_with_spec</code></td>
+<td><code>num_tokens + len(spec_token_ids)</code></td>
+<td>draft model 写入 spec → 调度消费后清空</td>
+</tr>
+<tr>
+<td><code>num_computed_tokens</code></td>
+<td>调度器认为&quot;算到哪了&quot;的乐观估计</td>
+<td>调度后立刻 <code>+=</code>；结果返回时按被拒 token 数 <code>-=</code> 回退</td>
+</tr>
+<tr>
+<td><code>num_output_placeholders</code></td>
+<td>已调度但结果未返回的 in-flight token 数</td>
+<td>调度后 <code>+=</code>；结果返回时按本轮消耗量 <code>-=</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>num_tokens_with_spec</code> vs <code>placeholder</code> 的分工</strong></p>
+<p><code>num_tokens_with_spec</code> 在当前 step 把 spec tokens 调度出去（消费后清空）；<code>placeholder</code> 在下次调度时记住上轮调度了多少还没回来。</p>
+<h4 id="7-3-完整生命周期（含示例）">7.3 完整生命周期（含示例）</h4>
+<p>假设：prompt 10 tokens 已 prefill 完毕，上一步产出了 t1，进入投机 decode 阶段（异步调度，投机 5 tokens）。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br></pre></td><td class="code"><pre><span class="line">初始状态：num_tokens=11 (prompt 10 + t1), num_computed_tokens=10, placeholder=0</span><br><span class="line">         token_ids_cpu = [p0..p9, t1]</span><br><span class="line">         注：t1 已追加但其 KV 尚未计算（num_computed_tokens=10 &lt; num_tokens=11）</span><br><span class="line"></span><br><span class="line">═══════ Step N ═══════</span><br><span class="line"></span><br><span class="line">① Draft model 基于 t1 生成 5 个 spec tokens</span><br><span class="line">   spec_token_ids=[d1,d2,d3,d4,d5]</span><br><span class="line">   token_ids_cpu = [p0..p9, t1, d1, d2, d3, d4, d5]</span><br><span class="line">   → num_tokens_with_spec = 11 + 5 = 16</span><br><span class="line"></span><br><span class="line">② 调度器消费（schedule()）</span><br><span class="line">   num_new_tokens = 16 + 0 - 10 = 6    （t1 + 5 个 spec，共 6 个需要计算）</span><br><span class="line">   input_ids = token_ids_cpu[10:16] = [t1, d1, d2, d3, d4, d5]</span><br><span class="line">   spec_token_ids = []                   （清空）</span><br><span class="line"></span><br><span class="line">③ 调度完成后（_update_after_schedule）</span><br><span class="line">   num_computed_tokens += 6  → 16       （乐观推进）</span><br><span class="line">   placeholder += 1 + 5 = 6             （预期产出：1 bonus + 5 投机可能被接受）</span><br><span class="line"></span><br><span class="line">   此时：num_tokens=11, num_computed_tokens=16, placeholder=6</span><br><span class="line"></span><br><span class="line">═══════ Step N+1（异步，N 还在 GPU 执行）═══════</span><br><span class="line"></span><br><span class="line">④ AsyncScheduler 设置 spec_token_ids = [-1,-1,-1,-1,-1]（占位符，实际值由 worker 填）</span><br><span class="line">   → num_tokens_with_spec = 11 + 5 = 16</span><br><span class="line"></span><br><span class="line">⑤ 调度器消费</span><br><span class="line">   num_new_tokens = 16 + 6 - 16 = 6    （placeholder 贡献 6，继续预留）</span><br><span class="line"></span><br><span class="line">⑥ 调度完成后</span><br><span class="line">   num_computed_tokens += 6  → 22</span><br><span class="line">   placeholder += 6  → 12              （两轮叠加：Step N 的 6 尚未返回，本轮再加 6）</span><br><span class="line"></span><br><span class="line">   此时：num_tokens=11, num_computed_tokens=22, placeholder=12</span><br><span class="line">   注：placeholder 用 += 累加，batch_queue_size=2 允许两个 step 同时 in-flight，</span><br><span class="line">       故此处线性叠加为 12；每轮结果返回时只 -= 属于该轮的量（见 7.4）。</span><br><span class="line"></span><br><span class="line">═══════ Step N 结果返回（全部接受）═══════</span><br><span class="line"></span><br><span class="line">⑦ Target model 验证 [t1,d1..d5]：全部接受，产出 6 个 token（5 accepted + 1 bonus）</span><br><span class="line">   num_tokens += 6  → 17               （追加到 output_token_ids）</span><br><span class="line">   placeholder -= 6  → 6               （消耗本轮预留）</span><br><span class="line"></span><br><span class="line">   此时：num_tokens=17, num_computed_tokens=22, placeholder=6</span><br><span class="line"></span><br><span class="line">═══════ Step N+1 结果返回（部分拒绝）═══════</span><br><span class="line"></span><br><span class="line">⑧ 接受 4 个，拒绝 2 个</span><br><span class="line">   num_tokens += 4  → 21</span><br><span class="line">   placeholder -= 4  → 2</span><br><span class="line">   num_computed_tokens -= 2  → 20      （回退被拒的）</span><br><span class="line">   placeholder -= 2  → 0</span><br><span class="line"></span><br><span class="line">   最终：num_tokens=21, num_computed_tokens=20, placeholder=0</span><br></pre></td></tr></table></figure>
+<p><strong>为什么最终 <code>num_computed_tokens(20) &lt; num_tokens(21)</code>？</strong></p>
+<p>最后一个 token（bonus token）是 target model 验证时顺带采样的——有 token id 但还没算 KV。下次调度 <code>num_new_tokens = 21 + 0 - 20 = 1</code>，正好为它补上。</p>
+<h4 id="7-4-为什么不直接置-0">7.4 为什么不直接置 0</h4>
+<p>Placeholder 用 <code>+=</code> 累加。异步调度下多个 step 可同时 in-flight，数量由 <code>batch_queue_size</code>（= <code>max_concurrent_batches</code>）决定：无 PP 且开启异步调度时为 2，PP 时为 <code>pp_size</code>。每次结果返回只消耗属于该轮的量，不能置 0，否则会释放其他 in-flight step 的预留空间。</p>
+
+          
+        </div>
+
+        
+
+        <div class="post-bottom-tags-and-share border-box">
+          <div>
+            
+              <ul class="post-tags-box border-box">
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/Work/">Work</a>
+                  </li>
+                
+                  <li class="tag-item border-box">
+                    <i class="icon fas fa-hashtag"></i>&nbsp;<a href="/tags/%E6%8E%A8%E7%90%86%E8%B0%83%E5%BA%A6/">推理调度</a>
+                  </li>
+                
+              </ul>
+            
+          </div>
+          <div>
+            
+          </div>
+        </div>
+
+        
+
+        
+          <div class="post-nav border-box">
+            
+              <div class="prev-post">
+                <a class="prev"
+                  rel="prev"
+                  href="/2026/06/21/Work/%E6%8A%95%E6%9C%BA%E6%8E%A8%E7%90%86/"
+                  title="投机推理"
+                >
+                  <span class="left arrow-icon flex-center">
+                    <i class="fas fa-chevron-left"></i>
+                  </span>
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">投机推理</span>
+                    <span class="post-nav-item">Prev posts</span>
+                  </span>
+                </a>
+              </div>
+            
+            
+              <div class="next-post">
+                <a class="next"
+                  rel="next"
+                  href="/2026/03/29/Work/done/Fused%20MoE%20%E4%B8%8E%E5%8F%98%E9%95%BF%E5%A4%84%E7%90%86/"
+                  title="Fused MoE 与变长处理"
+                >
+                  <span class="title flex-center">
+                    <span class="post-nav-title-item text-ellipsis">Fused MoE 与变长处理</span>
+                    <span class="post-nav-item">Next posts</span>
+                  </span>
+                  <span class="right arrow-icon flex-center">
+                    <i class="fas fa-chevron-right"></i>
+                  </span>
+                </a>
+              </div>
+            
+          </div>
+        
+
+        
+          
+
+
+
+
+
+
+        
+      </div>
+    </div>
+
+    
+      <div class="pc-post-toc right-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%8E%A8%E7%90%86%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="nav-text">一、推理的两个阶段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E8%B0%83%E5%BA%A6%E7%9A%84%E7%9B%AE%E6%A0%87"><span class="nav-text">二、调度的目标</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%B0%83%E5%BA%A6%E7%AD%96%E7%95%A5"><span class="nav-text">三、调度策略</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-Static-Batch"><span class="nav-text">3.1 Static Batch</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-2-Continuous-Batching"><span class="nav-text">3.2 Continuous Batching</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-3-%E6%96%B0%E9%97%AE%E9%A2%98%EF%BC%9APrefill-%E9%98%BB%E5%A1%9E-Decode"><span class="nav-text">3.3 新问题：Prefill 阻塞 Decode</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-4-Chunked-Prefill"><span class="nav-text">3.4 Chunked Prefill</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81Chunked-Attention-%E5%A6%82%E4%BD%95%E8%AE%A1%E7%AE%97"><span class="nav-text">四、Chunked Attention 如何计算</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81vLLM-V1-%E8%B0%83%E5%BA%A6%E5%99%A8"><span class="nav-text">五、vLLM V1 调度器</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#5-1-FCFS-%E5%8E%9F%E5%88%99"><span class="nav-text">5.1 FCFS 原则</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#5-2-%E7%BB%9F%E4%B8%80%E8%B0%83%E5%BA%A6%E5%85%AC%E5%BC%8F"><span class="nav-text">5.2 统一调度公式</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#5-3-long-prefill-token-threshold"><span class="nav-text">5.3 long_prefill_token_threshold</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%BC%82%E6%AD%A5%E8%B0%83%E5%BA%A6"><span class="nav-text">六、异步调度</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81Placeholder-%E6%9C%BA%E5%88%B6"><span class="nav-text">七、Placeholder 机制</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#7-1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-text">7.1 核心概念</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-2-%E5%9B%9B%E4%B8%AA%E5%85%B3%E9%94%AE%E5%AD%97%E6%AE%B5"><span class="nav-text">7.2 四个关键字段</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-%E5%AE%8C%E6%95%B4%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%88%E5%90%AB%E7%A4%BA%E4%BE%8B%EF%BC%89"><span class="nav-text">7.3 完整生命周期（含示例）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-4-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E7%BD%AE-0"><span class="nav-text">7.4 为什么不直接置 0</span></a></li></ol></li></ol>
+  </div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+        
+      </div>
+    </div>
+
+    <div class="page-main-content-bottom border-box">
+      
+<footer class="footer border-box">
+  <div class="copyright-info info-item">
+  &copy;&nbsp;<span>2022</span>&nbsp;-&nbsp;2026
+  
+      &nbsp;<i class="fas fa-heart icon-animate"></i>&nbsp;&nbsp;<a href="/">eric</a>
+    
+  </div>
+
+  <div class="theme-info info-item">
+    Powered by&nbsp;<a target="_blank" href="https://hexo.io">Hexo</a>&nbsp;&&nbsp;Theme&nbsp;<a class="keep-version" target="_blank" href="https://github.com/XPoet/hexo-theme-keep">Keep</a>
+  </div>
+
+  
+
+  
+
+  
+</footer>
+
+    </div>
+  </div>
+
+  <!-- post tools -->
+  
+    <div class="post-tools right-toc">
+      <div class="post-tools-container border-box">
+  <ul class="post-tools-list border-box">
+    <!-- PC encrypt again -->
+    
+
+    <!-- PC TOC show toggle -->
+    
+      <li class="tools-item flex-center toggle-show-toc">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    <!-- PC go comment -->
+    
+
+    <!-- PC full screen -->
+    <li class="tools-item flex-center full-screen">
+      <i class="fa-solid fa-expand"></i>
+    </li>
+  </ul>
+</div>
+
+    </div>
+  
+
+  <!-- side tools -->
+  <div class="side-tools">
+    <div class="side-tools-container border-box ">
+  <ul class="side-tools-list side-tools-show-handle border-box">
+    <li class="tools-item tool-font-adjust-plus flex-center">
+      <i class="fas fa-search-plus"></i>
+    </li>
+
+    <li class="tools-item tool-font-adjust-minus flex-center">
+      <i class="fas fa-search-minus"></i>
+    </li>
+
+    <!-- toggle chinese -->
+    
+
+    <!-- toggle mode -->
+    
+      <li class="tools-item tool-toggle-theme-mode flex-center">
+        <i class="fas fa-moon"></i>
+      </li>
+    
+
+    <!-- rss -->
+    
+
+    <!-- to bottom -->
+    <li class="tools-item tool-scroll-to-bottom flex-center">
+      <i class="fas fa-arrow-down"></i>
+    </li>
+  </ul>
+
+  <ul class="exposed-tools-list border-box">
+    
+      <li class="tools-item toggle-show-toc-tablet flex-center">
+        <i class="fas fa-list"></i>
+      </li>
+    
+
+    
+
+    <li class="tools-item tool-toggle-show flex-center">
+      <i class="fas fa-cog fa-spin"></i>
+    </li>
+
+    <li class="tools-item tool-scroll-to-top flex-center show-arrow">
+      <i class="arrow fas fa-arrow-up"></i>
+      <span class="percent"></span>
+    </li>
+  </ul>
+</div>
+
+  </div>
+
+  <!-- image mask -->
+  <div class="zoom-in-image-mask">
+  <img class="zoom-in-image">
+</div>
+
+
+  <!-- local search -->
+  
+    <div class="search-pop-overlay">
+  <div class="popup search-popup">
+    <div class="search-header">
+      <span class="search-input-field-pre">
+      <i class="fas fa-keyboard"></i>
+      </span>
+      <div class="search-input-container">
+        <input autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="Search..."
+            spellcheck="false"
+            type="search"
+            class="search-input"
+        >
+      </div>
+      <span class="close-popup-btn">
+        <i class="fas fa-times"></i>
+      </span>
+    </div>
+    <div id="search-result">
+      <div id="no-result">
+        <i class="fas fa-spinner fa-pulse fa-5x fa-fw"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+  <!-- tablet toc -->
+  
+    <div class="tablet-post-toc-mask">
+      <div class="tablet-post-toc">
+        <div class="post-toc-wrap border-box">
+  <div class="post-toc border-box">
+    <ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%8E%A8%E7%90%86%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="nav-text">一、推理的两个阶段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E8%B0%83%E5%BA%A6%E7%9A%84%E7%9B%AE%E6%A0%87"><span class="nav-text">二、调度的目标</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%B0%83%E5%BA%A6%E7%AD%96%E7%95%A5"><span class="nav-text">三、调度策略</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-Static-Batch"><span class="nav-text">3.1 Static Batch</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-2-Continuous-Batching"><span class="nav-text">3.2 Continuous Batching</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-3-%E6%96%B0%E9%97%AE%E9%A2%98%EF%BC%9APrefill-%E9%98%BB%E5%A1%9E-Decode"><span class="nav-text">3.3 新问题：Prefill 阻塞 Decode</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-4-Chunked-Prefill"><span class="nav-text">3.4 Chunked Prefill</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81Chunked-Attention-%E5%A6%82%E4%BD%95%E8%AE%A1%E7%AE%97"><span class="nav-text">四、Chunked Attention 如何计算</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81vLLM-V1-%E8%B0%83%E5%BA%A6%E5%99%A8"><span class="nav-text">五、vLLM V1 调度器</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#5-1-FCFS-%E5%8E%9F%E5%88%99"><span class="nav-text">5.1 FCFS 原则</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#5-2-%E7%BB%9F%E4%B8%80%E8%B0%83%E5%BA%A6%E5%85%AC%E5%BC%8F"><span class="nav-text">5.2 统一调度公式</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#5-3-long-prefill-token-threshold"><span class="nav-text">5.3 long_prefill_token_threshold</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%BC%82%E6%AD%A5%E8%B0%83%E5%BA%A6"><span class="nav-text">六、异步调度</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81Placeholder-%E6%9C%BA%E5%88%B6"><span class="nav-text">七、Placeholder 机制</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#7-1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-text">7.1 核心概念</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-2-%E5%9B%9B%E4%B8%AA%E5%85%B3%E9%94%AE%E5%AD%97%E6%AE%B5"><span class="nav-text">7.2 四个关键字段</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-%E5%AE%8C%E6%95%B4%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%88%E5%90%AB%E7%A4%BA%E4%BE%8B%EF%BC%89"><span class="nav-text">7.3 完整生命周期（含示例）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-4-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E7%BD%AE-0"><span class="nav-text">7.4 为什么不直接置 0</span></a></li></ol></li></ol>
+  </div>
+</div>
+
+      </div>
+    </div>
+  
+</main>
+
+
+
+
+
+<!-- common js -->
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/header-shrink.js"></script>
+
+<script src="/js/back2top.js"></script>
+
+<script src="/js/toggle-theme.js"></script>
+
+<script src="/js/code-block.js"></script>
+
+<script src="/js/main.js"></script>
+
+<script src="/js/libs/anime.min.js"></script>
+
+
+<!-- local search -->
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+<!-- lazyload -->
+
+
+<div class="">
+  <!-- home page -->
+  
+
+  <!-- post page -->
+  
+    <!-- post-helper -->
+    
+<script src="/js/post/post-helper.js"></script>
+
+
+    <!-- toc -->
+    
+      
+<script src="/js/post/toc.js"></script>
+
+    
+
+    <!-- copyright-info -->
+    
+
+    <!-- share -->
+    
+  
+
+  <!-- categories page -->
+  
+
+  <!-- links page -->
+  
+
+  <!-- photos page -->
+  
+
+  <!-- tools page -->
+  
+</div>
+
+<!-- mermaid -->
+
+  
+<script src="//cdn.jsdelivr.net/npm/mermaid@10.5.0/dist/mermaid.min.js"></script>
+
+
+
+
+
+
+<!-- pjax -->
+
+
+
+  
+    
+      
+<script class="custom-inject-js" src="/js/home-excerpts.js" data-pjax></script>
+
+    
+  
+
+</body>
+</html>
