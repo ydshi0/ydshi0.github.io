@@ -1,3 +1,12 @@
+// Lock site to the unified warm paper theme (disable OS dark-mode switch).
+(function forceWarmTheme() {
+  document.documentElement.classList.remove('dark-mode');
+  document.documentElement.classList.add('light-mode');
+  try {
+    localStorage.setItem('KEEP-THEME-STATUS', JSON.stringify({ isDark: false, isAutoTheme: false }));
+  } catch (e) {}
+})();
+
 // Remove template whitespace while preserving line breaks within each excerpt.
 function tidyHomeExcerpts() {
   document.querySelectorAll('.home-post-content').forEach((excerpt) => {
