@@ -24,3 +24,68 @@
     background: transparent;
     border: 0;
 }
+
+/* Responsive experience list on /about/ */
+.about-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 24px;
+}
+
+.about-row {
+    display: grid;
+    grid-template-columns: 1.35fr 1.5fr 0.6fr auto;
+    gap: 8px 16px;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.about-row:last-child {
+    border-bottom: none;
+}
+
+.about-org {
+    font-weight: 600;
+    color: var(--text-color-2);
+}
+
+.about-role {
+    color: var(--text-color-3);
+}
+
+.about-tag {
+    color: var(--text-color-4);
+    font-size: 0.92em;
+}
+
+.about-date {
+    white-space: nowrap;
+    text-align: right;
+    color: var(--text-color-4);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .about-row {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "org date"
+            "role tag";
+        gap: 4px 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--background-color-2);
+    }
+
+    .about-row:last-child {
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .about-org { grid-area: org; }
+    .about-date { grid-area: date; font-size: 0.88em; }
+    .about-role { grid-area: role; font-size: 0.92em; }
+    .about-tag { grid-area: tag; text-align: right; font-size: 0.88em; }
+}
