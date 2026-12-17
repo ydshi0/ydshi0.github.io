@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
   
-  <meta name="description" content="一. 动机 朴素实现把每条序列的 KV 存成一整块物理连续显存： 必须按 max_length 预留：不知道要生成多长，只能按最大长度占满 。实际用不到的部分全浪费，内部碎片多。 无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法复...">
+  <meta name="description" content="朴素实现把每条序列的 KV 存成一整块物理连续显存： 必须按 max_length 预留：不知道要生成多长，只能按最大长度占满。实际用不到的部分全浪费，内部碎片多。 无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法复用。 「之前必须物理连...">
 <meta property="og:type" content="article">
 <meta property="og:title" content="PagedAttention &amp; RadixAttention">
 <meta property="og:url" content="https://ydshi0.github.io/posts/29db613b/">
 <meta property="og:site_name" content="introspection">
-<meta property="og:description" content="一. 动机 朴素实现把每条序列的 KV 存成一整块物理连续显存： 必须按 max_length 预留：不知道要生成多长，只能按最大长度占满 。实际用不到的部分全浪费，内部碎片多。 无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法复...">
+<meta property="og:description" content="朴素实现把每条序列的 KV 存成一整块物理连续显存： 必须按 max_length 预留：不知道要生成多长，只能按最大长度占满。实际用不到的部分全浪费，内部碎片多。 无法复用：两条请求前缀即使完全相同，各自是独立连续缓冲区，KV 无法复用。 「之前必须物理连...">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20260706160611188.png">
 <meta property="article:published_time" content="2025-06-23T16:00:00.000Z">
@@ -74,7 +74,7 @@
   </script>
 <!-- hexo injector head_end start --><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head>
 
 
 <body>
@@ -116,41 +116,25 @@
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/">
-                
-                HOME
-                
-              </a>
+              <a class="menu-text-color border-box" href="/">Home</a>
               
             </li>
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/archives">
-                
-                ARCHIVES
-                
-              </a>
+              <a class="menu-text-color border-box" href="/archives">Archives</a>
               
             </li>
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/tags">
-                
-                TAGS
-                
-              </a>
+              <a class="menu-text-color border-box" href="/tags">Tags</a>
               
             </li>
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/about">
-                
-                ABOUT
-                
-              </a>
+              <a class="menu-text-color border-box" href="/about">About</a>
               
             </li>
           
@@ -178,10 +162,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
-              
-              HOME
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">Home</a>
             
           </label>
           
@@ -190,10 +171,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
-              
-              ARCHIVES
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">Archives</a>
             
           </label>
           
@@ -202,10 +180,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">
-              
-              TAGS
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">Tags</a>
             
           </label>
           
@@ -214,10 +189,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
-              
-              ABOUT
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">About</a>
             
           </label>
           

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
   
-  <meta name="description" content="一、进程、线程、协程与 GIL 1.1 基本概念 并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。 同步&#x2F;异步 vs 阻塞&#x2F;非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活。...">
+  <meta name="description" content="并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。 同步&#x2F;异步 vs 阻塞&#x2F;非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活。阻塞会让当前线程挂起干等；异步配合非阻塞则把等待交给内核或...">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Python 并发编程">
 <meta property="og:url" content="https://ydshi0.github.io/posts/3810455f/">
 <meta property="og:site_name" content="introspection">
-<meta property="og:description" content="一、进程、线程、协程与 GIL 1.1 基本概念 并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。 同步&#x2F;异步 vs 阻塞&#x2F;非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活。...">
+<meta property="og:description" content="并发 vs 并行：并发是同一时间段内多个任务交替推进（单核也能实现）；并行是同一时刻多个任务在多核上真正同时执行。 同步&#x2F;异步 vs 阻塞&#x2F;非阻塞：核心看等待结果期间，当前执行流能不能切换去干别的活。阻塞会让当前线程挂起干等；异步配合非阻塞则把等待交给内核或...">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011537058.svg">
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/ydshi0/picture/blog/20261210011541694.svg">
@@ -75,7 +75,7 @@
   </script>
 <!-- hexo injector head_end start --><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head>
 
 
 <body>
@@ -117,41 +117,25 @@
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/">
-                
-                HOME
-                
-              </a>
+              <a class="menu-text-color border-box" href="/">Home</a>
               
             </li>
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/archives">
-                
-                ARCHIVES
-                
-              </a>
+              <a class="menu-text-color border-box" href="/archives">Archives</a>
               
             </li>
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/tags">
-                
-                TAGS
-                
-              </a>
+              <a class="menu-text-color border-box" href="/tags">Tags</a>
               
             </li>
           
             
             <li class="menu-item flex-start border-box">
-              <a class="menu-text-color border-box" href="/about">
-                
-                ABOUT
-                
-              </a>
+              <a class="menu-text-color border-box" href="/about">About</a>
               
             </li>
           
@@ -179,10 +163,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
-              
-              HOME
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/">Home</a>
             
           </label>
           
@@ -191,10 +172,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
-              
-              ARCHIVES
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">Archives</a>
             
           </label>
           
@@ -203,10 +181,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">
-              
-              TAGS
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/tags">Tags</a>
             
           </label>
           
@@ -215,10 +190,7 @@
         
         <li class="drawer-menu-item border-box not-sub-menu">
           <label class="drawer-menu-label border-box">
-            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
-              
-              ABOUT
-            </a>
+            <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">About</a>
             
           </label>
           
