@@ -13,7 +13,7 @@
 <meta property="og:description" content="核心原则是先把需求、方案和验收标准定清楚，再让 AI 干活，同时把关键信息沉淀到文档中。 先想清楚再动手：先让 AI 摸清现状、指出不清楚的地方，思考出最简单可行的方案。 分步实现：按步骤推进并及时验证；途中如果要改方案，需要上报，确认后再继续。 沉淀关键文...">
 <meta property="og:locale" content="en_US">
 <meta property="article:published_time" content="2024-10-26T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-13T22:16:17.963Z">
+<meta property="article:modified_time" content="2026-12-19T20:06:19.670Z">
 <meta property="article:author" content="eric">
 <meta property="article:tag" content="Work">
 <meta property="article:tag" content="工程与工具">
@@ -249,7 +249,7 @@
       
         <span class="meta-info-item post-update-date">
           <i class="icon fa-solid fa-file-pen"></i>&nbsp;
-          <span class="datetime" data-updated="Mon Dec 14 2026 06:16:17 GMT+0800">2026-12-14</span>
+          <span class="datetime" data-updated="Sun Dec 20 2026 04:06:19 GMT+0800">2026-12-20</span>
         </span>
       
     
@@ -296,20 +296,20 @@
 <li><strong>沉淀关键文档</strong>：把需求、方案、关键决策、验证结果以及经验与约定沉淀成关键文档。</li>
 </ul>
 <h2 id="2-工具组合">2. 工具组合</h2>
-<p>目前体感最好是 Tern + omp + API。Tern 作为 Agent 原生终端，和 omp 配合的原生渲染体验非常好，能统一管理不同模型的 API。</p>
+<p>体感最好是 Tern + omp 。Tern 作为 Agent 原生终端，和 omp 配合的原生渲染体验非常好，能统一管理不同模型的 API。</p>
 <h2 id="3-Skill-使用">3. Skill 使用</h2>
-<p>Skill 是把特定工作流、提示词和规范封装成的可复用模块，供 Agent 按需加载执行。</p>
+<p>Skill 是把工作流、提示词和规范封装成的可复用文档，供 Agent 按需加载执行。</p>
 <ul>
-<li><a class="link"   href="https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md" >Grill Me<i class="fas fa-external-link-alt"></i></a>：通过逐轮提问来梳理方案，适合在开始设计或实现前讨论想法。</li>
+<li><a class="link"   href="https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md" >Grill Me<i class="fas fa-external-link-alt"></i></a>：通过AI逐轮提问来加深理解</li>
 </ul>
 <h2 id="4-经验">4. 经验</h2>
 <ul>
-<li>尽量用上最聪明的模型。</li>
-<li>Agent 的记忆不要开启。</li>
-<li><strong>模型分工</strong>：写作、润色优先用 Gemini，比 GPT 更自然。</li>
-<li><strong>对话分叉（Fork）</strong>：适合并行试探多方案、走偏后回退重来；侧边聊天本质是轻量级 Fork，很方便。</li>
-<li><strong>子智能体（Subagent）</strong>：并行提速，保持主上下文干净。</li>
-<li><strong>控制上下文</strong>：长对话易降质，关键结论及时沉淀到文档，阶段完成后适时开新对话。</li>
+<li><strong>全局共享</strong> ：共享~/.agents/AGENTS.md， ~/.agents/skills，每个项目统一文档路径</li>
+<li>跨对话memory不要开启</li>
+<li><strong>模型分工</strong>：写作优先用 Gemini，比 GPT 更自然</li>
+<li><strong>对话分叉（Fork）</strong>：适合并行试探多方案、走偏后回退重来；侧边聊天是轻量级 Fork，更方便</li>
+<li><strong>子智能体</strong>：并行提速，保持主上下文干净</li>
+<li><strong>控制上下文</strong>：长对话易降智，关键结论及时沉淀到文档，阶段完成后适时开新对话</li>
 </ul>
 <h2 id="5-手机操控-Codex">5. 手机操控 Codex</h2>
 <ol>
@@ -317,13 +317,13 @@
 <li>使用 WorkBuddy 连接 Mac，可以切换 VPN 节点。</li>
 <li>手机下载谷歌身份验证器（Google Authenticator）。</li>
 <li>GPT 配置多因素身份验证（MFA）。</li>
-<li>手机直接连接到 Mac（不连接也可以用 dot 操控）。</li>
+<li>手机直接连接到 Mac codex（不连接也可以用 dot 操控）。</li>
 </ol>
 <h2 id="6-充值流程">6. 充值流程</h2>
 <p>安卓手机通过 <strong>Google Play 绑定招商银行万事达卡</strong>，可直接订阅 ChatGPT、Gemini 等服务：</p>
 <ul>
 <li><strong>操作要点</strong>：招商万事达卡开通境外线上支付；安卓手机挂日本 VPN，将 Google Play 地区与支付地址设为日本，<strong>付款方式只保留这一张卡</strong>（保证日元结算），在对应 App 内通过 Google Play 订阅即可。</li>
-<li><strong>扣款说明</strong>：会先冻结金额再正式入账，看到冻结记录等入账即可，无需重复支付。</li>
+<li><strong>扣款说明</strong>：会先冻结金额再正式入账，看到冻结记录等入账即可。</li>
 <li><strong>为什么选安卓</strong>：不用像苹果那样先买礼品卡，续费更省事，也不受 Apple ID 单账号绑定限制。</li>
 </ul>
 
